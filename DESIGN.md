@@ -20,11 +20,53 @@
 - padding-bottom: env(safe-area-inset-bottom) beachten.
 - Nie ein Sheet aus einem Sheet öffnen.
 
+Drei Ausprägungen desselben Bausteins, absteigend nach Platzbedarf:
+
+| Ausprägung | Höhe | Hintergrund | Wofür |
+|---|---|---|---|
+| Sheet | so hoch wie nötig, max. 90 % | 40 % | Erfassen und Bearbeiten |
+| `.gross-sheet` | 92 % | 25 % | der Assistent — ein geführter Ablauf, kein Menü |
+| `.voll-sheet` | 100 % | verdeckt | eine Ansicht, die den Schirm übernimmt |
+
+## Vollbild
+
+Sparsam einsetzen: nur, wenn eine Ansicht den ganzen Schirm braucht und für
+sich steht — heute allein das Detailfenster des Kreisdiagramms, wo Ring und
+Legende zusammen gelesen werden.
+
+- Fährt wie ein Sheet von unten herein, füllt danach aber alles: keine
+  abgerundeten Ecken, kein Griff-Balken, kein sichtbarer Hintergrund.
+- `padding-top: env(safe-area-inset-top)` — sonst liegt die Kopfzeile unter
+  der Statusleiste.
+- Geschlossen wird über X oben links und den Primärbutton unten. Wischen und
+  Tap auf den Hintergrund fallen weg, weil es keinen Hintergrund mehr gibt;
+  darum müssen beide sichtbaren Wege vorhanden sein — ein Vollbild ohne
+  sichtbaren Ausgang ist eine Sackgasse.
+- Kein Verlaufseintrag: Die App hat keine Navigation, ein Zurück-Wisch führt
+  aus der App heraus statt aus der Ansicht.
+
 ## Beträge
 - Bei Betragseingabe: grosse Zahl mittig im Sheet,
   inputmode="decimal", Fokus automatisch.
 - Format CHF 1'234.55, tabular-nums, gleiche Schriftfamilie
   wie der Rest.
+
+## Vorbelegte Beträge
+- Vorbereitete Kostenstellen tragen einen Vorschlagsbetrag. Er steht in
+  gedämpfter Schrift, darunter eine Zeile, die ihn als Vorschlag ausweist.
+- Beim Antippen wandert der Vorschlag in den Platzhalter und das Feld ist
+  leer: die erste Ziffer steht sauber darin, statt sich in die Zahl zu
+  schieben. Ohne Eingabe kommt er beim Verlassen zurück.
+- Sobald ein Betrag von Hand kommt, verschwindet die Markierung. Sie taucht
+  nie wieder auf — auch nicht, wenn derselbe Wert erneut eingetippt wird.
+
+## Feste Felder
+- Was die App vorgibt (Bezeichnung, Gruppe und Kostenart einer vorbereiteten
+  Kostenstelle), steht als Text über einer dünnen Linie, nicht in einem
+  Rahmen. Ein Rahmen verspricht Bedienbarkeit.
+- Jedes Feld, dessen Begriff nicht selbsterklärend ist, bekommt ein ⓘ neben
+  dem Beschriftungstext. Das Fenster bleibt klein: höchstens vier Punkte,
+  je ein Stichwort und ein kurzer Satz.
 
 ## Nach dem Speichern
 - Sheet schliesst, kurze Bestätigung (Toast), Liste aktualisiert.

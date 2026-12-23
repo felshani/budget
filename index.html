@@ -107,6 +107,10 @@ h2{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-
 .feld label{display:block;font-size:12.5px;color:var(--ink-soft);margin:0 0 6px}
 .feldzeile{display:flex;gap:10px;min-width:0}
 .feldzeile>.feld{flex:1;min-width:0}
+/* Festes, nicht aenderbares Feld: gleiche Form wie eine Eingabe, aber
+   ohne Rahmen und ohne Hinweis auf Bedienbarkeit. */
+.fest{font-size:16px;line-height:1.35;padding:11px 0 0;color:var(--ink);font-weight:600;
+  border-top:1px solid var(--rule);min-height:22px}
 input[type=text],input[type=number],input[type=month],input[type=date],select{
   width:100%;max-width:100%;font:inherit;font-family:var(--mono);font-size:16px;
   padding:11px 12px;border:1px solid var(--rule);border-radius:9px;
@@ -315,9 +319,27 @@ nav.tabbar button:active{opacity:.7}
    Bottom-Sheet-Bausteins — hoeher als das kompakte Erfassen-Sheet, damit
    er als eigenstaendiger, gefuehrter Ablauf statt als kleines Menue
    wirkt; Hintergrund nur leicht statt kraeftig abgedunkelt. */
-/* Fast bildschirmfuellende Ausfuehrung: Assistent und Detailfenster */
+/* Fast bildschirmfuellende Ausfuehrung: der Assistent */
 .gross-sheet{height:92vh;max-height:92vh}
 .wizard-overlay.offen{background:rgba(0,0,0,.25)}
+
+/* Vollbild: uebernimmt den ganzen Schirm, statt als Sheet darueber zu
+   liegen — fuer das Detailfenster des Kreisdiagramms. Faehrt weiterhin von
+   unten herein (wie eine modale Vollbildansicht auf iOS), hat aber keinen
+   sichtbaren Rand mehr: kein Griff zum Wischen, keine abgerundeten Ecken,
+   kein antippbarer Hintergrund. Geschlossen wird ueber X und den
+   Schliessen-Knopf. Oben die Safe Area beachten, sonst liegt die Kopfzeile
+   unter der Statusleiste. */
+.voll-sheet{
+  height:100%;max-height:none;max-width:none;border-radius:0;
+  padding-top:env(safe-area-inset-top);
+}
+.voll-sheet .sheet-griff{display:none}
+/* Ohne Griff faengt die Kopfzeile ganz oben an — X und Titel brauchen darum
+   selbst Luft, sonst kleben sie am Bildschirmrand. Das X sitzt absolut zur
+   Kopfzeile und nimmt deren Innenabstand nicht mit. */
+.voll-sheet .sheet-kopf{padding-top:16px}
+.voll-sheet .sheet-schliessen{top:12px}
 .sheet-griff{width:36px;height:4px;border-radius:2px;background:var(--rule);margin:10px auto 0;flex:0 0 auto}
 .sheet-kopf{position:relative;display:flex;align-items:center;justify-content:center;
   padding:10px 48px 14px;border-bottom:1px solid var(--rule);flex:0 0 auto}
@@ -346,6 +368,9 @@ nav.tabbar button:active{opacity:.7}
 .wizard-betrag input{font-size:32px;font-weight:650;text-align:center;
   padding:16px 12px;border-radius:14px;font-family:var(--mono)}
 .wizard-betrag label{text-align:center;font-size:13px}
+/* Vorschlagsbetrag: sichtbar als Vorschlag, nicht als bestaetigte Zahl */
+.wizard-betrag input.vorschlag{color:var(--ink-soft)}
+.vorschlag-note{text-align:center;margin:-6px 0 0}
 .wizard-aktiv-zeile{display:flex;justify-content:flex-end;margin:0 0 12px}
 .wizard-aktiv-label{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-soft);font-weight:600;white-space:nowrap}
 
@@ -453,7 +478,7 @@ nav.tabbar button:active{opacity:.7}
       <section class="plain">
         <h2>Einstiegs-Assistent</h2>
         <p class="note" style="margin-bottom:12px">Führt Schritt für Schritt durch Personen, Einnahmen und Kostenstellen.</p>
-        <button type="button" class="ghost" data-action="wizard-oeffnen">Assistent erneut starten</button>
+        <button type="button" class="ghost" id="wizard-knopf" data-action="wizard-oeffnen">Assistent erneut starten</button>
       </section>
 
       <section class="plain">
@@ -591,10 +616,10 @@ nav.tabbar button:active{opacity:.7}
     </div>
   </div>
 
-  <!-- Detailfenster des Kreisdiagramms: dieselbe Sheet-Komponente, fast
-       bildschirmfuellend, mit Ring und Legende zusammen. -->
+  <!-- Detailfenster des Kreisdiagramms: dieselbe Sheet-Komponente, aber als
+       Vollbild — es uebernimmt den Schirm, mit Ring und Legende zusammen. -->
   <div class="sheet-overlay" id="kuchen-overlay">
-    <div class="sheet gross-sheet" id="kuchen-sheet">
+    <div class="sheet voll-sheet" id="kuchen-sheet">
       <div class="sheet-griff" aria-hidden="true"></div>
       <div class="sheet-kopf">
         <button type="button" class="sheet-schliessen" data-action="kuchen-schliessen" aria-label="Schliessen">&times;</button>
@@ -697,14 +722,21 @@ function schreiben(obj) {
 
 /* ---------- Dokument ---------- */
 
-const AKTUELLE_VERSION = 2;
+const AKTUELLE_VERSION = 3;
+
+/* Stand des Einstiegs-Assistenten. Gehoert ins Dokument, nicht in den
+   Oberflaechenzustand: wer den Assistenten versehentlich verlaesst, soll
+   beim naechsten Start an derselben Stelle weitermachen koennen. */
+function leererAssistentStand() {
+  return { modus: 'einfach', schritt: 0, unterindex: 0, abgeschlossen: false };
+}
 
 function leeresDokument() {
   return {
     schemaVersion: AKTUELLE_VERSION,
     geaendert: new Date().toISOString(),
     letzteSicherung: null,
-    einstellungen: { waehrung: 'CHF', startmonat: monatHeute() },
+    einstellungen: { waehrung: 'CHF', startmonat: monatHeute(), assistent: leererAssistentStand() },
     stammdaten: {},
     personen: [
       { id: 'p1', name: '', aktiv: true },
@@ -739,6 +771,12 @@ function normalisieren(doc) {
   if (!doc.einstellungen || typeof doc.einstellungen !== 'object') doc.einstellungen = vorlage.einstellungen;
   if (!doc.einstellungen.waehrung) doc.einstellungen.waehrung = 'CHF';
   if (!doc.einstellungen.startmonat) doc.einstellungen.startmonat = monatHeute();
+  const a = doc.einstellungen.assistent;
+  if (!a || typeof a !== 'object') doc.einstellungen.assistent = leererAssistentStand();
+  else {
+    const v = leererAssistentStand();
+    for (const s in v) if (typeof a[s] !== typeof v[s]) a[s] = v[s];
+  }
   if (!doc.test || typeof doc.test !== 'object') doc.test = { zaehler: 0, notiz: '' };
   if (!Array.isArray(doc.personen) || doc.personen.length < 2) doc.personen = vorlage.personen;
   if (!Array.isArray(doc.toepfe) || doc.toepfe.length === 0) doc.toepfe = vorlage.toepfe;
@@ -752,6 +790,7 @@ function normalisieren(doc) {
 /* Jede Version liest alle aelteren Dateien. Migration ist eine Funktion, kein manueller Eingriff. */
 function migrieren(doc) {
   if (!doc || typeof doc !== 'object') return leeresDokument();
+  let eingerichtet = false;
   if (!doc.schemaVersion || doc.schemaVersion < 2) {
     const geaendert = doc.geaendert;
     const test = doc.test;
@@ -762,8 +801,52 @@ function migrieren(doc) {
     if (letzteSicherung) neu.letzteSicherung = letzteSicherung;
     doc = neu;
   }
+  /* Version 3: die vorbereiteten Kostenstellen des Assistenten sind feste
+     Vorlagen mit eigenem Schluessel geworden. Aeltere Dateien tragen ihn
+     anhand der bisherigen Bezeichnung nach — nur so erkennt der Assistent
+     eine bereits vorhandene Kostenstelle wieder und legt sie nicht ein
+     zweites Mal an. Gleichzeitig kommen die neuen Bezeichnungen an. */
+  if (doc.schemaVersion < 3) {
+    (doc.budgetposten || []).forEach((p) => {
+      const k = (doc.kategorien || []).find((x) => x.id === p.kategorieId);
+      if (!k || !k.name || p.vorlage) return;
+      const id = VORLAGE_ALTNAMEN[k.name.trim()];
+      if (id === undefined) return;
+      /* Entfallene Vorlage (Energierechnung, in "Steuern" aufgegangene
+         Bundessteuer): bleibt als eigene Kostenstelle erhalten. Nie
+         ausgefuellt wird sie stillgelegt statt geloescht (Regel 5). */
+      if (id === null) { if (!Number(p.betrag)) p.aktiv = false; return; }
+      const v = vorlageNach(id);
+      if (!v) return;
+      p.vorlage = id;
+      k.name = v.name;
+      k.gruppe = v.gruppe;
+      p.kostenart = v.kostenart;
+    });
+    budgetpostenOrdnen(doc.budgetposten);
+    /* Wer bereits Namen erfasst hat, war im Assistenten — der soll nicht
+       beim naechsten Start unaufgefordert wieder aufgehen. */
+    eingerichtet = (doc.personen || []).some((p) => p.name && p.name.trim());
+  }
   doc.schemaVersion = AKTUELLE_VERSION;
-  return normalisieren(doc);
+  doc = normalisieren(doc);
+  if (eingerichtet) doc.einstellungen.assistent.abgeschlossen = true;
+  return doc;
+}
+
+/* Reihenfolge der Kostenstellen an die Vorlagenfolge angleichen: zuerst
+   die Vorlagen in der Folge des Assistenten, dahinter selbst erfasste
+   Kostenstellen in ihrer bisherigen Reihenfolge. Rein darstellend — die
+   Rechnung haengt nirgends an der Reihenfolge. */
+function budgetpostenOrdnen(liste) {
+  if (!Array.isArray(liste)) return;
+  const rang = (p) => {
+    const i = WIZARD_KOSTENSTELLEN_VORLAGE.findIndex((v) => v.id === p.vorlage);
+    return i < 0 ? WIZARD_KOSTENSTELLEN_VORLAGE.length : i;
+  };
+  liste.forEach((p, i) => { p._i = i; });
+  liste.sort((a, b) => (rang(a) - rang(b)) || (a._i - b._i));
+  liste.forEach((p) => { delete p._i; });
 }
 
 let dok = leeresDokument();
@@ -1016,8 +1099,13 @@ function feldGeaendert(el, renderNeeded) {
   let val = el.value;
   if (el.type === 'number') val = val === '' ? 0 : parseFloat(val);
   if (el.type === 'checkbox') val = el.checked;
+  const istBetrag = entity === 'budgetposten' && feld === 'betrag';
+  const alterBetrag = istBetrag ? obj.betrag : null;
   setzeFeld(obj, feld, val);
   if (entity === 'topf' && feld.startsWith('verteilschluessel.')) obj.verteilschluessel.bestaetigtAm = heutedatum();
+  /* Sobald ein Betrag von Hand kommt, ist er kein Vorschlag mehr. Ein
+     unveraendert uebernommener Wert zaehlt nicht als Eingabe. */
+  if (istBetrag && obj.vorschlag && Number(obj.betrag) !== Number(alterBetrag)) obj.vorschlag = false;
   /* Ein 13. Monatslohn ist per Definition ein Monatslohn — er wird nie
      separat erfasst, sondern zieht mit dem Nettolohn mit. */
   if (entity === 'einnahme' && feld === 'betrag' && obj.art === 'Nettolohn') {
@@ -1245,86 +1333,234 @@ let wizardVorlageEingefuegt = false;
 let wizardEinnahmenVorlageEingefuegt = false;
 
 /* Gaengige Kostenstellen eines Schweizer Zweipersonenhaushalts, rein
-   strukturell (kein Anbieter-/Produktname, kein Personenname, kein
-   Betrag — Personenbezug laeuft ausschliesslich ueber das bestehende
-   traeger-Feld). [Bezeichnung, Gruppe, Kostenart, TraegerTyp]; Gruppen
-   decken sich bewusst mit GRUPPEN. TraegerTyp:
-   'haushalt' | 'ferien' | 'p1' | 'p2', siehe wizardTraegerId(). */
+   strukturell (kein Anbieter-/Produktname, kein Personenname). Jede
+   Vorlage hat einen festen Schluessel: daran erkennt der Assistent eine
+   schon vorhandene Kostenstelle wieder, auch wenn sie stillgelegt oder
+   auf einen anderen Traeger umgestellt wurde. Bezeichnung, Gruppe und
+   Kostenart sind darum nicht aenderbar — Traeger, Rhythmus und Betrag
+   schon.
+
+   Die Reihenfolge ist der Ablauf im Assistenten: feste Wohnkosten,
+   Steuern, Versicherungen und Vorsorge, Verkehr, laufender Haushalt,
+   Persoenliches, Rueckstellungen.
+
+   traeger: 'haushalt' | 'ferien' | 'person' ('person' legt je Person
+   eine eigene Kostenstelle an, siehe wizardVorlagePostenAnlegen).
+   betrag ist ein Vorschlag (eher knapp bemessen) und wird als solcher
+   gekennzeichnet; 0 heisst "kein Vorschlag, leer lassen".
+   hinweis sind Punkte fuer das (i)-Fenster. */
 const WIZARD_KOSTENSTELLEN_VORLAGE = [
-  ['Miete (inkl. Nebenkosten)', 'Wohnkosten', 'D', 'haushalt'],
-  ['Heiz-, Nebenkosten (Schlussabrechnung)', 'Wohnkosten', 'R', 'haushalt'],
-  ['Energierechnung', 'Energie und Kommunikation', 'R', 'haushalt'],
-  ['Telefonie, Internet, TV', 'Energie und Kommunikation', 'D', 'haushalt'],
-  ['Streaming-Abonnemente', 'Energie und Kommunikation', 'D', 'haushalt'],
-  ['Serafe, Kabelanschluss', 'Energie und Kommunikation', 'R', 'haushalt'],
-  ['Kantons-, Gemeinde-, Kirchensteuern', 'Steuern', 'R', 'haushalt'],
-  ['Direkte Bundessteuer', 'Steuern', 'R', 'haushalt'],
-  ['Feuerwehrsteuer, Wehrpflichtersatz', 'Steuern', 'R', 'haushalt'],
-  ['Krankenversicherung KVG', 'Versicherungen und Vorsorge', 'D', 'p1'],
-  ['Krankenversicherung KVG', 'Versicherungen und Vorsorge', 'D', 'p2'],
-  ['Zusatzversicherung', 'Versicherungen und Vorsorge', 'D', 'p1'],
-  ['Zusatzversicherung', 'Versicherungen und Vorsorge', 'D', 'p2'],
-  ['Säule 3a', 'Versicherungen und Vorsorge', 'D', 'p1'],
-  ['Säule 3a', 'Versicherungen und Vorsorge', 'D', 'p2'],
-  ['Hausrat-, Privathaftpflichtversicherung', 'Versicherungen und Vorsorge', 'R', 'haushalt'],
-  ['Reiseversicherung', 'Versicherungen und Vorsorge', 'R', 'haushalt'],
-  ['Mietkaution', 'Versicherungen und Vorsorge', 'R', 'haushalt'],
-  ['Rechtsschutzversicherung', 'Versicherungen und Vorsorge', 'R', 'haushalt'],
-  ['Weitere Versicherungen', 'Versicherungen und Vorsorge', 'R', 'haushalt'],
-  ['Abonnemente (GA, Halbtax, Monatskarten usw.)', 'Öffentlicher Verkehr', 'R', 'haushalt'],
-  ['Mehrfahrtenkarten, Einzelbillette', 'Öffentlicher Verkehr', 'R', 'haushalt'],
-  ['Motorfahrzeugsteuer', 'Auto', 'R', 'haushalt'],
-  ['Versicherung (Haftpflicht, Kasko)', 'Auto', 'R', 'haushalt'],
-  ['Treibstoff-, Ladekosten (Benzin, Diesel, Strom)', 'Auto', 'V', 'haushalt'],
-  ['Unterhalt (Service, Reparaturen, Reifen, Vignette usw.)', 'Auto', 'R', 'haushalt'],
-  ['Garage, Parkplatz, Parkgebühren, Bussen', 'Auto', 'D', 'haushalt'],
-  ['Leasing, Neuanschaffung', 'Auto', 'D', 'haushalt'],
-  ['Nahrungsmittel, Getränke', 'Haushalt', 'V', 'haushalt'],
-  ['Haushaltsnebenkosten (Körperpflege, Reinigung usw.)', 'Haushalt', 'V', 'haushalt'],
-  ['Gäste, Anlässe', 'Haushalt', 'V', 'haushalt'],
-  ['Haustiere', 'Haushalt', 'V', 'haushalt'],
-  ['Kleider, Schuhe', 'Persönliche Ausgaben', 'V', 'p1'],
-  ['Kleider, Schuhe', 'Persönliche Ausgaben', 'V', 'p2'],
-  ['Coiffeur', 'Persönliche Ausgaben', 'V', 'p1'],
-  ['Coiffeur', 'Persönliche Ausgaben', 'V', 'p2'],
-  ['Verpflegung ausser Haus', 'Persönliche Ausgaben', 'V', 'p1'],
-  ['Verpflegung ausser Haus', 'Persönliche Ausgaben', 'V', 'p2'],
-  ['Sonstige persönliche Auslagen', 'Persönliche Ausgaben', 'V', 'p1'],
-  ['Sonstige persönliche Auslagen', 'Persönliche Ausgaben', 'V', 'p2'],
-  ['Franchise, Selbstbehalt (Kranken-, Unfallversicherung)', 'Rückstellungen', 'R', 'haushalt'],
-  ['Augen-, Zahnkontrolle', 'Rückstellungen', 'R', 'haushalt'],
-  ['Geschenke, Spenden', 'Rückstellungen', 'R', 'haushalt'],
-  ['Unvorhergesehenes (Reserve)', 'Rückstellungen', 'R', 'haushalt'],
-  ['Ferien', 'Rückstellungen', 'V', 'ferien']
+  { id: 'miete', name: 'Miete (inkl. Nebenkosten)', gruppe: 'Wohnkosten', kostenart: 'D',
+    traeger: 'haushalt', rhythmus: 'monatlich', betrag: 1600 },
+  { id: 'parkplatz', name: 'Parkplatz', gruppe: 'Wohnkosten', kostenart: 'D',
+    traeger: 'haushalt', rhythmus: 'monatlich', betrag: 120,
+    hinweis: [['Gemeint ist', 'die Miete für Garage, Carport oder Abstellplatz'],
+      ['Schon in der Miete?', 'Dann diese Zeile leer lassen'],
+      ['Nicht gemeint', 'Parkgebühren unterwegs und Bussen — die gehören zu „Unvorhergesehenes“']] },
+  { id: 'nebenkosten', name: 'Heiz-, Nebenkosten (Schlussabrechnung)', gruppe: 'Wohnkosten', kostenart: 'R',
+    traeger: 'haushalt', rhythmus: 'vierteljaehrlich', betrag: 150,
+    hinweis: [['Gemeint ist', 'die Nachzahlung aus der Abrechnung, die über das Akonto in der Miete hinausgeht'],
+      ['Nichts zu zahlen?', 'Wenn alles im Mietzins enthalten ist, leer lassen']] },
+  { id: 'telekom', name: 'Telefonie, Internet, TV', gruppe: 'Energie und Kommunikation', kostenart: 'D',
+    traeger: 'haushalt', rhythmus: 'monatlich', betrag: 90 },
+  { id: 'streaming', name: 'Streaming-Abonnemente', gruppe: 'Energie und Kommunikation', kostenart: 'D',
+    traeger: 'haushalt', rhythmus: 'monatlich', betrag: 25 },
+  { id: 'serafe', name: 'Serafe, Kabelanschluss', gruppe: 'Energie und Kommunikation', kostenart: 'R',
+    traeger: 'haushalt', rhythmus: 'jaehrlich', betrag: 312,
+    hinweis: [['Serafe', 'die Abgabe für Radio und Fernsehen, je Haushalt einmal im Jahr'],
+      ['Betrag prüfen', 'der Vorschlag ist ein Richtwert. Die genaue Höhe steht auf der Jahresrechnung']] },
+
+  { id: 'steuern', name: 'Steuern', gruppe: 'Steuern', kostenart: 'R',
+    traeger: 'haushalt', rhythmus: 'jaehrlich', betrag: 6000,
+    hinweis: [['Gemeint sind', 'Kantons-, Gemeinde-, Kirchen- und direkte Bundessteuern zusammen in einem Betrag'],
+      ['Warum zusammen', 'die Aufteilung ändert am Budget nichts — gezahlt wird ohnehin aus demselben Topf'],
+      ['Wo nachschauen', 'die letzte Schlussrechnung oder die provisorische Rechnung des laufenden Jahres']] },
+  { id: 'feuerwehrsteuer', name: 'Feuerwehrsteuer, Wehrpflichtersatz', gruppe: 'Steuern', kostenart: 'R',
+    traeger: 'haushalt', rhythmus: 'jaehrlich', betrag: 150 },
+
+  { id: 'kvg', name: 'Krankenversicherung KVG', gruppe: 'Versicherungen und Vorsorge', kostenart: 'D',
+    traeger: 'person', rhythmus: 'monatlich', betrag: 350 },
+  { id: 'franchise', name: 'Franchise, Selbstbehalt (Kranken-, Unfallversicherung)', gruppe: 'Rückstellungen', kostenart: 'R',
+    traeger: 'haushalt', rhythmus: 'jaehrlich', betrag: 1200,
+    hinweis: [['Wofür', 'Arztrechnungen, die ihr selbst tragt, bis Franchise und Selbstbehalt erreicht sind'],
+      ['Warum zurücklegen', 'die Rechnungen kommen unregelmässig — mit einer Rückstellung trifft es euch nicht unvorbereitet'],
+      ['Höhe', 'hängt von der gewählten Franchise ab. Hier eintragen, womit ihr im Jahr rechnet']] },
+  { id: 'zusatzversicherung', name: 'Zusatzversicherung', gruppe: 'Versicherungen und Vorsorge', kostenart: 'D',
+    traeger: 'person', rhythmus: 'monatlich', betrag: 60 },
+  { id: 'saeule3a', name: 'Säule 3a', gruppe: 'Versicherungen und Vorsorge', kostenart: 'D',
+    traeger: 'person', rhythmus: 'monatlich', betrag: 300,
+    hinweis: [['Was das ist', 'freiwillige Vorsorge, einzahlbar bis zu einem Jahresmaximum'],
+      ['Das Maximum', 'legt der Bund fest und ändert sich. Hier den Betrag eintragen, den du tatsächlich einzahlst'],
+      ['Im Budget', 'zählt die Einzahlung als Ausgabe vom Konto — sie verringert den Sparbetrag']] },
+  { id: 'hausrat', name: 'Hausrat-, Privathaftpflichtversicherung', gruppe: 'Versicherungen und Vorsorge', kostenart: 'R',
+    traeger: 'haushalt', rhythmus: 'jaehrlich', betrag: 300 },
+  { id: 'mietkaution', name: 'Mietkautionsversicherung', gruppe: 'Versicherungen und Vorsorge', kostenart: 'R',
+    traeger: 'haushalt', rhythmus: 'jaehrlich', betrag: 180,
+    hinweis: [['Nur nötig', 'wenn beim Einzug kein Depot auf einem Mietkautionskonto hinterlegt wurde'],
+      ['Mit Depot', 'zahlt ihr nichts Laufendes — diese Zeile dann leer lassen'],
+      ['Das Depot selbst', 'ist kein Aufwand, sondern euer Geld. Es gehört nicht ins Budget']] },
+  { id: 'rechtsschutz', name: 'Rechtsschutzversicherung', gruppe: 'Versicherungen und Vorsorge', kostenart: 'R',
+    traeger: 'haushalt', rhythmus: 'jaehrlich', betrag: 250 },
+  { id: 'reiseversicherung', name: 'Reiseversicherung', gruppe: 'Versicherungen und Vorsorge', kostenart: 'R',
+    traeger: 'haushalt', rhythmus: 'jaehrlich', betrag: 100 },
+  { id: 'weitere-versicherungen', name: 'Weitere Versicherungen', gruppe: 'Versicherungen und Vorsorge', kostenart: 'R',
+    traeger: 'haushalt', rhythmus: 'jaehrlich', betrag: 0 },
+
+  { id: 'oev', name: 'Öffentlicher Verkehr (GA, Halbtax, Monatsabo …)', gruppe: 'Öffentlicher Verkehr', kostenart: 'R',
+    traeger: 'haushalt', rhythmus: 'jaehrlich', betrag: 500,
+    hinweis: [['Gemeint sind', 'Abonnemente wie GA, Halbtax oder Monatsabo'],
+      ['Je Person verschieden?', 'Träger auf eine Person umstellen — die Kostenstelle wird dann für beide geführt']] },
+  { id: 'einzelbillette', name: 'Mehrfahrtenkarten, Einzelbillette', gruppe: 'Öffentlicher Verkehr', kostenart: 'V',
+    traeger: 'haushalt', rhythmus: 'monatlich', betrag: 30 },
+  { id: 'verkehrssteuer', name: 'Verkehrssteuer', gruppe: 'Auto', kostenart: 'R',
+    traeger: 'haushalt', rhythmus: 'jaehrlich', betrag: 300 },
+  { id: 'autoversicherung', name: 'Autoversicherung (Haftpflicht, Kasko)', gruppe: 'Auto', kostenart: 'R',
+    traeger: 'haushalt', rhythmus: 'jaehrlich', betrag: 700 },
+  { id: 'treibstoff', name: 'Treibstoff-, Ladekosten (Benzin, Diesel, Strom)', gruppe: 'Auto', kostenart: 'V',
+    traeger: 'haushalt', rhythmus: 'monatlich', betrag: 150 },
+  { id: 'autounterhalt', name: 'Autounterhalt', gruppe: 'Auto', kostenart: 'R',
+    traeger: 'haushalt', rhythmus: 'jaehrlich', betrag: 1000,
+    hinweis: [['Was dazugehört', 'Service, Reparaturen, Reifen und Reifenwechsel, Autobahnvignette, Fahrzeugprüfung'],
+      ['Warum jährlich', 'diese Kosten fallen unregelmässig an. Als Rückstellung legt ihr jeden Monat einen Teil davon zurück'],
+      ['Nicht dazu', 'Treibstoff und Strom — die stehen in einer eigenen Zeile']] },
+  { id: 'leasing', name: 'Leasing, Neuanschaffung', gruppe: 'Auto', kostenart: 'D',
+    traeger: 'haushalt', rhythmus: 'monatlich', betrag: 0 },
+
+  { id: 'nahrungsmittel', name: 'Nahrungsmittel, Getränke', gruppe: 'Haushalt', kostenart: 'V',
+    traeger: 'haushalt', rhythmus: 'monatlich', betrag: 700 },
+  { id: 'haushaltsnebenkosten', name: 'Haushaltsnebenkosten', gruppe: 'Haushalt', kostenart: 'V',
+    traeger: 'haushalt', rhythmus: 'monatlich', betrag: 120,
+    hinweis: [['Was dazugehört', 'Körperpflege, Reinigungs- und Waschmittel, Küchen- und Haushaltartikel, Blumen, Zeitungen'],
+      ['Auch dazu', 'kleine Anschaffungen für die Wohnung, die nicht ins Gewicht fallen'],
+      ['Nicht dazu', 'Nahrungsmittel und Getränke — die stehen in einer eigenen Zeile']] },
+  { id: 'gaeste', name: 'Gäste, Anlässe', gruppe: 'Haushalt', kostenart: 'V',
+    traeger: 'haushalt', rhythmus: 'monatlich', betrag: 80 },
+  { id: 'haustiere', name: 'Haustiere', gruppe: 'Haushalt', kostenart: 'V',
+    traeger: 'haushalt', rhythmus: 'monatlich', betrag: 0 },
+
+  { id: 'kleider', name: 'Kleider, Schuhe', gruppe: 'Persönliche Ausgaben', kostenart: 'V',
+    traeger: 'person', rhythmus: 'monatlich', betrag: 100 },
+  { id: 'coiffeur', name: 'Coiffeur', gruppe: 'Persönliche Ausgaben', kostenart: 'V',
+    traeger: 'person', rhythmus: 'monatlich', betrag: 40 },
+  { id: 'verpflegung-geschaeftlich', name: 'Verpflegung (geschäftlich)', gruppe: 'Persönliche Ausgaben', kostenart: 'V',
+    traeger: 'haushalt', rhythmus: 'monatlich', betrag: 150,
+    hinweis: [['Gemeint ist', 'Mittagessen auswärts während der Arbeit'],
+      ['Abgrenzung', 'Essen gehen am Abend oder am Wochenende gehört zu den Restaurantbesuchen']] },
+  { id: 'restaurant', name: 'Restaurantbesuche', gruppe: 'Persönliche Ausgaben', kostenart: 'V',
+    traeger: 'person', rhythmus: 'monatlich', betrag: 100 },
+  { id: 'sonstige-persoenlich', name: 'Sonstige persönliche Auslagen', gruppe: 'Persönliche Ausgaben', kostenart: 'V',
+    traeger: 'person', rhythmus: 'monatlich', betrag: 100 },
+
+  { id: 'zahnarzt', name: 'Augen-, Zahnarzt', gruppe: 'Rückstellungen', kostenart: 'R',
+    traeger: 'haushalt', rhythmus: 'jaehrlich', betrag: 600 },
+  { id: 'geschenke', name: 'Geschenke, Spenden', gruppe: 'Rückstellungen', kostenart: 'R',
+    traeger: 'haushalt', rhythmus: 'monatlich', betrag: 50 },
+  { id: 'reserve', name: 'Unvorhergesehenes (Reserve)', gruppe: 'Rückstellungen', kostenart: 'R',
+    traeger: 'haushalt', rhythmus: 'monatlich', betrag: 100,
+    hinweis: [['Wofür', 'alles, was sonst nirgends passt: Bussen, Parkgebühren, kleine Reparaturen, Ersatzanschaffungen'],
+      ['Warum eine Reserve', 'ohne sie reisst jede unerwartete Rechnung ein Loch in den Sparbetrag']] },
+  { id: 'ferien', name: 'Ferien', gruppe: 'Rückstellungen', kostenart: 'R',
+    traeger: 'ferien', rhythmus: 'monatlich', betrag: 300 }
 ];
 
+/* Bisherige Bezeichnungen aus Dateien vor Version 3. null heisst: die
+   Vorlage ist entfallen (siehe migrieren). */
+const VORLAGE_ALTNAMEN = {
+  'Miete (inkl. Nebenkosten)': 'miete',
+  'Heiz-, Nebenkosten (Schlussabrechnung)': 'nebenkosten',
+  'Energierechnung': null,
+  'Telefonie, Internet, TV': 'telekom',
+  'Streaming-Abonnemente': 'streaming',
+  'Serafe, Kabelanschluss': 'serafe',
+  'Kantons-, Gemeinde-, Kirchensteuern': 'steuern',
+  'Direkte Bundessteuer': null,
+  'Feuerwehrsteuer, Wehrpflichtersatz': 'feuerwehrsteuer',
+  'Krankenversicherung KVG': 'kvg',
+  'Zusatzversicherung': 'zusatzversicherung',
+  'Säule 3a': 'saeule3a',
+  'Hausrat-, Privathaftpflichtversicherung': 'hausrat',
+  'Reiseversicherung': 'reiseversicherung',
+  'Mietkaution': 'mietkaution',
+  'Rechtsschutzversicherung': 'rechtsschutz',
+  'Weitere Versicherungen': 'weitere-versicherungen',
+  'Abonnemente (GA, Halbtax, Monatskarten usw.)': 'oev',
+  'Mehrfahrtenkarten, Einzelbillette': 'einzelbillette',
+  'Motorfahrzeugsteuer': 'verkehrssteuer',
+  'Versicherung (Haftpflicht, Kasko)': 'autoversicherung',
+  'Treibstoff-, Ladekosten (Benzin, Diesel, Strom)': 'treibstoff',
+  'Unterhalt (Service, Reparaturen, Reifen, Vignette usw.)': 'autounterhalt',
+  'Garage, Parkplatz, Parkgebühren, Bussen': 'parkplatz',
+  'Leasing, Neuanschaffung': 'leasing',
+  'Nahrungsmittel, Getränke': 'nahrungsmittel',
+  'Haushaltsnebenkosten (Körperpflege, Reinigung usw.)': 'haushaltsnebenkosten',
+  'Gäste, Anlässe': 'gaeste',
+  'Haustiere': 'haustiere',
+  'Kleider, Schuhe': 'kleider',
+  'Coiffeur': 'coiffeur',
+  'Verpflegung ausser Haus': 'restaurant',
+  'Sonstige persönliche Auslagen': 'sonstige-persoenlich',
+  'Franchise, Selbstbehalt (Kranken-, Unfallversicherung)': 'franchise',
+  'Augen-, Zahnkontrolle': 'zahnarzt',
+  'Geschenke, Spenden': 'geschenke',
+  'Unvorhergesehenes (Reserve)': 'reserve',
+  'Ferien': 'ferien'
+};
+
+function vorlageNach(id) {
+  return WIZARD_KOSTENSTELLEN_VORLAGE.find((v) => v.id === id) || null;
+}
+
+/* Die Vorlage hinter einem Posten, oder null bei einer selbst erfassten
+   Kostenstelle. Nur Vorlagen sind fest (Bezeichnung, Gruppe, Kostenart). */
+function vorlageVon(posten) {
+  return posten && posten.vorlage ? vorlageNach(posten.vorlage) : null;
+}
+
 function wizardTraegerId(typ) {
-  if (typ === 'p1') return dok.personen[0].id;
-  if (typ === 'p2') return dok.personen[1].id;
   if (typ === 'ferien') return (dok.toepfe.find((t) => t.aktiv && t.name === 'Ferien') || dok.toepfe[1] || dok.toepfe[0] || dok.personen[0]).id;
   return (dok.toepfe.find((t) => t.aktiv && t.name === 'Haushalt') || dok.toepfe[0] || dok.personen[0]).id;
 }
 
-/* Reine Datenfunktion: ergaenzt fehlende Standard-Kostenstellen (siehe
-   WIZARD_KOSTENSTELLEN_VORLAGE), legt nichts doppelt an. Kein Rendern/
-   Speichern hier — macht der Aufrufer, damit die Funktion unabhaengig
-   von Sheet/Assistent-Zustand bleibt. Gibt die Anzahl neuer Posten zurueck. */
+/* Legt einen Posten aus einer Vorlage an und haengt ihn an der gewuenschten
+   Stelle ein. Gibt den neuen Posten zurueck. */
+function wizardVorlagePostenAnlegen(v, traegerId, position) {
+  const kat = { id: neueId(), name: v.name, gruppe: v.gruppe, aktiv: true };
+  dok.kategorien.push(kat);
+  const posten = {
+    id: neueId(), kategorieId: kat.id, vorlage: v.id,
+    betrag: v.betrag || 0, vorschlag: !!v.betrag,
+    kostenart: v.kostenart, traeger: traegerId,
+    rhythmus: v.rhythmus || 'monatlich', faelligMonate: [], verteilschluessel: null,
+    gueltigAb: dok.einstellungen.startmonat, gueltigBis: null, aktiv: true
+  };
+  if (position == null || position >= dok.budgetposten.length) dok.budgetposten.push(posten);
+  else dok.budgetposten.splice(position, 0, posten);
+  return posten;
+}
+
+/* Reine Datenfunktion: ergaenzt fehlende Vorlagen-Kostenstellen. Erkannt
+   wird allein am Vorlagenschluessel — eine stillgelegte oder auf einen
+   anderen Traeger umgestellte Kostenstelle gilt als vorhanden und wird
+   nicht ein zweites Mal angelegt. Kein Rendern/Speichern hier — macht der
+   Aufrufer. Gibt die Anzahl neuer Posten zurueck. */
 function wizardVorlageEinfuegenFehlende() {
   let eingefuegt = 0;
-  WIZARD_KOSTENSTELLEN_VORLAGE.forEach(([name, gruppe, kostenart, traegerTyp]) => {
-    const traeger = wizardTraegerId(traegerTyp);
-    const vorhanden = dok.budgetposten.some((p) => p.aktiv && p.traeger === traeger &&
-      dok.kategorien.some((k) => k.id === p.kategorieId && k.aktiv && k.name === name));
-    if (vorhanden) return;
-    const kat = { id: neueId(), name, gruppe, aktiv: true };
-    dok.kategorien.push(kat);
-    dok.budgetposten.push({
-      id: neueId(), kategorieId: kat.id, betrag: 0, kostenart, traeger,
-      rhythmus: 'monatlich', faelligMonate: [], verteilschluessel: null,
-      gueltigAb: dok.einstellungen.startmonat, gueltigBis: null, aktiv: true
+  WIZARD_KOSTENSTELLEN_VORLAGE.forEach((v) => {
+    const vorhandene = dok.budgetposten.filter((p) => p.vorlage === v.id);
+    if (v.traeger !== 'person') {
+      if (vorhandene.length) return;
+      wizardVorlagePostenAnlegen(v, wizardTraegerId(v.traeger), null); eingefuegt++;
+      return;
+    }
+    /* Je Person eine Zeile — ausser die Kostenstelle wurde bewusst auf
+       einen gemeinsamen Topf zusammengelegt (siehe wizardTraegerAusgleich). */
+    if (vorhandene.some((p) => !istPersonenTraeger(p.traeger))) return;
+    dok.personen.forEach((pers) => {
+      if (vorhandene.some((p) => p.traeger === pers.id)) return;
+      wizardVorlagePostenAnlegen(v, pers.id, null); eingefuegt++;
     });
-    eingefuegt++;
   });
+  if (eingefuegt) budgetpostenOrdnen(dok.budgetposten);
   return eingefuegt;
 }
 
@@ -1384,28 +1620,126 @@ function wizardEinnahmeFormHTML(e) {
     '</div>';
 }
 
+/* Kurze Erklaerungen zu den Feldern, die im Assistenten erfahrungsgemaess
+   Fragen aufwerfen. Bewusst knapp — das (i)-Fenster soll nicht den halben
+   Bildschirm einnehmen. */
+const FELD_INFO = {
+  gruppe: [['Wozu', 'fasst ähnliche Kosten zusammen. Die Auswertung zeigt später, welche Gruppe welchen Anteil hat'],
+    ['Fest vorgegeben', 'bei den vorbereiteten Kostenstellen, damit die Auswertung vergleichbar bleibt']],
+  kostenart: [['D — Dauerauftrag', 'fester Betrag, geht jeden Monat gleich hoch ab'],
+    ['R — Rückstellung', 'fällt selten an. Du legst monatlich einen Teil davon zurück'],
+    ['V — Variabel', 'schwankt von Monat zu Monat, etwa der Einkauf'],
+    ['Wirkung', 'dient dem Überblick. Gerechnet wird mit Betrag und Rhythmus']],
+  traeger: [['Was das ist', 'wer die Rechnung bezahlt'],
+    ['Ein Topf', 'gemeinsame Kosten. Beide zahlen monatlich in den Topf ein, nach Verteilschlüssel'],
+    ['Eine Person', 'die Rechnung geht direkt vom Konto dieser Person ab'],
+    ['Umstellen', 'von Topf auf eine Person: dieselbe Kostenstelle wird auch für die andere Person angelegt']],
+  rhythmus: [['Was das ist', 'wie oft die Rechnung kommt'],
+    ['Betrag', 'immer der Betrag pro Rechnung. Jährlich 1\u2019200 heisst 1\u2019200 im Jahr, nicht pro Monat'],
+    ['Verteilung', 'jährliche Rechnungen verteilt die App gleichmässig auf zwölf Monate']]
+};
+
+/* Ein festes, nicht aenderbares Feld — sieht aus wie eine Eingabe, ist
+   aber nur Anzeige (siehe WIZARD_KOSTENSTELLEN_VORLAGE). */
+function festFeldHTML(label, wert, info) {
+  return '<div class="feld"><label>' + label + (info ? infoKnopfHTML(info) : '') + '</label>' +
+    '<div class="fest">' + escapeHtml(wert || '—') + '</div></div>';
+}
+
 function wizardPostenFormHTML(p, k) {
+  const v = vorlageVon(p);
+  const nameFeld = v
+    ? festFeldHTML('Bezeichnung', k.name, v.hinweis || null)
+    : feldHTML('Bezeichnung', 'text', 'kategorie', k.id, 'name', k.name);
+  /* Der Traeger steht direkt unter der Bezeichnung und ueber dem Betrag:
+     fuer wen der Betrag gilt, muss klar sein, bevor er eingetippt wird. */
+  const traegerFeld = '<div class="feld"><label>Träger' + infoKnopfHTML(FELD_INFO.traeger) + '</label>' +
+    '<select data-action="wizard-traeger" data-id="' + p.id + '">' + traegerOptionsHTML(p.traeger) + '</select></div>';
+  const betragFeld = '<div class="wizard-betrag">' +
+    feldHTML('Betrag (CHF)', 'number', 'budgetposten', p.id, 'betrag', p.betrag, { step: '0.05', vorschlag: p.vorschlag }) +
+    '</div>' + (p.vorschlag
+      ? '<p class="note vorschlag-note">Vorschlag, eher knapp gerechnet. Beim Tippen wird er ersetzt.</p>' : '');
+  const gruppeFeld = v ? festFeldHTML('Gruppe', k.gruppe, FELD_INFO.gruppe) : gruppeFeldHTML(k);
+  const kostenartFeld = v
+    ? festFeldHTML('Kostenart', kostenartName(p.kostenart), FELD_INFO.kostenart)
+    : auswahlHTML('Kostenart' + infoKnopfHTML(FELD_INFO.kostenart), 'budgetposten', p.id, 'kostenart', p.kostenart,
+      [['D', 'D — Dauerauftrag'], ['R', 'R — Rückstellung'], ['V', 'V — Variabel']]);
   return '<div class="wizard-aktiv-zeile"><label class="wizard-aktiv-label">' +
     '<input type="checkbox" data-action="wizard-posten-umschalten-aktiv" data-id="' + p.id + '"' + (p.aktiv ? ' checked' : '') + '> aktiv</label></div>' +
     '<div class="editform">' +
-    feldHTML('Bezeichnung', 'text', 'kategorie', k.id, 'name', k.name) +
-    '<div class="wizard-betrag">' + feldHTML('Betrag (CHF)', 'number', 'budgetposten', p.id, 'betrag', p.betrag, { step: '0.05' }) + '</div>' +
-    gruppeFeldHTML(k) +
-    auswahlHTML('Kostenart', 'budgetposten', p.id, 'kostenart', p.kostenart,
-      [['D', 'D — Dauerauftrag'], ['R', 'R — Rückstellung'], ['V', 'V — Variabel']]) +
-    auswahlHTML('Träger', 'budgetposten', p.id, 'traeger', p.traeger, null, traegerOptionsHTML(p.traeger)) +
-    auswahlHTML('Rhythmus', 'budgetposten', p.id, 'rhythmus', p.rhythmus, RHYTHMEN) +
+    nameFeld + traegerFeld + betragFeld + gruppeFeld + kostenartFeld +
+    auswahlHTML('Rhythmus' + infoKnopfHTML(FELD_INFO.rhythmus), 'budgetposten', p.id, 'rhythmus', p.rhythmus, RHYTHMEN) +
     (wizardModus === 'einfach' ? '' : faelligFeldHTML('budgetposten', p)) +
     '</div>';
+}
+
+/* Traegerwechsel im Assistenten. Eine Kostenstelle, die vom gemeinsamen
+   Topf auf eine Person wechselt, betrifft in aller Regel beide Personen
+   (Krankenkasse, Abonnement, Coiffeur) — die Gegenseite wird darum
+   gleich mit angelegt und direkt danach abgefragt. Umgekehrt faellt die
+   Gegenseite wieder weg, solange sie unveraendert ist; ein bereits
+   eingetragener Betrag bleibt stehen, davon erfaehrt der Nutzer. */
+function wizardTraegerAusgleich(p, alterTraeger) {
+  if (!p.vorlage) return null;
+  const warPerson = istPersonenTraeger(alterTraeger);
+  const istPerson = istPersonenTraeger(p.traeger);
+  if (warPerson === istPerson) return null;
+  const geschwister = dok.budgetposten.filter((x) => x !== p && x.vorlage === p.vorlage);
+  if (istPerson) {
+    const andere = dok.personen.filter((pers) => pers.id !== p.traeger);
+    let angelegt = 0;
+    andere.forEach((pers) => {
+      if (geschwister.some((x) => x.traeger === pers.id)) return;
+      const vorhanden = geschwister.find((x) => !istPersonenTraeger(x.traeger));
+      if (vorhanden) { vorhanden.traeger = pers.id; return; }
+      const pos = dok.budgetposten.indexOf(p) + 1;
+      wizardVorlagePostenAnlegen(vorlageNach(p.vorlage), pers.id, pos);
+      angelegt++;
+    });
+    return angelegt ? 'Auch für ' + andere.map((x) => personName(x.id)).join(' und ') + ' angelegt' : null;
+  }
+  /* Zurueck auf einen Topf: die Kostenstellen der Personen werden nicht
+     mehr gebraucht. Unberuehrte werden entfernt, ausgefuellte bleiben. */
+  let behalten = 0;
+  geschwister.filter((x) => istPersonenTraeger(x.traeger)).forEach((x) => {
+    if (x.vorschlag || !Number(x.betrag)) hartEntfernen('budgetposten', x.id);
+    else behalten++;
+  });
+  return behalten ? 'Eigene Zeile mit Betrag bleibt bestehen' : null;
+}
+
+function wizardTraegerGewaehlt(el) {
+  const p = findeObjekt('budgetposten', el.dataset.id);
+  if (!p) return;
+  const alt = p.traeger;
+  if (alt === el.value) return;
+  p.traeger = el.value;
+  const meldung = wizardTraegerAusgleich(p, alt);
+  sichern();
+  /* Der eigene Posten bleibt die angezeigte Seite, auch wenn davor oder
+     danach eine Zeile dazugekommen oder weggefallen ist. */
+  const liste = wizardAktuelleListe('kostenstellen') || [];
+  const i = liste.findIndex((x) => x.id === p.id);
+  if (i > -1) wizardUnterindex = i;
+  renderWizardSchritt();
+  renderNurTab();
+  if (meldung) zeigeToast(meldung);
 }
 
 /* Liste des aktuellen Schritts, sofern er Unter-Seiten hat (Personen
    nicht — dort gibt es immer nur die zwei festen Felder). Der 13.
    Monatslohn bekommt bewusst keine eigene Seite: er wird als blosses
    Kreuz auf der zugehoerigen Nettolohn-Seite gefuehrt. */
+/* Beim Oeffnen bereits stillgelegte Kostenstellen werden im Durchlauf
+   uebersprungen — wer eine Position abgewaehlt hat, soll nicht bei jedem
+   weiteren Durchlauf erneut danach gefragt werden. Die Menge wird beim
+   Oeffnen einmal festgehalten und bleibt waehrend des Durchlaufs stabil,
+   damit das Abwaehlen auf der aktuellen Seite diese nicht wegzieht. */
+let wizardUebersprungen = new Set();
+
 function wizardAktuelleListe(schritt) {
   if (schritt === 'einnahmen') return dok.einnahmen.filter((e) => e.art !== '13. Monatslohn');
-  if (schritt === 'kostenstellen') return dok.budgetposten;
+  if (schritt === 'kostenstellen') return dok.budgetposten.filter((p) => !wizardUebersprungen.has(p.id));
   return null;
 }
 
@@ -1455,7 +1789,8 @@ function wizardInhaltHTML(schritt) {
   const formHtml = istEinnahmen ? wizardEinnahmeFormHTML(item)
     : wizardPostenFormHTML(item, dok.kategorien.find((k) => k.id === item.kategorieId) || { name: '', gruppe: '' });
   const hinweis = istEinnahmen ? '' :
-    '<p class="note" style="margin-bottom:12px">Gängige Positionen wurden vorausgefüllt. Nicht Zutreffendes über „aktiv" abwählen.</p>';
+    '<p class="note" style="margin-bottom:12px">Gängige Positionen sind vorbereitet, mit Vorschlagsbeträgen. ' +
+    'Nicht Zutreffendes über „aktiv" abwählen — danach wird nicht mehr danach gefragt.</p>';
   return hinweis + (aktuellerIndex === letzterIndex ? hinzufuegenHTML : '') + formHtml;
 }
 
@@ -1489,16 +1824,32 @@ function renderWizardSchritt() {
   const istLetzteSeite = wizardSchritt === WIZARD_SCHRITTE.length - 1 && (!liste || !liste.length || wizardUnterindex >= liste.length - 1);
   $('wizard-primaer').textContent = istLetzteSeite ? 'Fertig' : 'Weiter';
   $('wizard-zurueck').hidden = wizardSchritt === 0 && (!liste || wizardUnterindex === 0);
+  /* Stand mitschreiben, damit ein versehentlich geschlossener Assistent
+     genau hier wieder aufgeht. */
+  if (wizardOffen) {
+    const stand = dok.einstellungen.assistent;
+    stand.modus = wizardModus;
+    stand.schritt = wizardSchritt;
+    stand.unterindex = liste && liste.length ? Math.min(wizardUnterindex, liste.length - 1) : 0;
+    sichern();
+  }
 }
 
-function wizardOeffnen() {
+/* fortsetzen: an der zuletzt gezeigten Seite weitermachen statt von vorn.
+   Der Stand steht im Dokument (einstellungen.assistent), ueberlebt also
+   auch das Schliessen der App. */
+function wizardOeffnen(fortsetzen) {
   clearTimeout(wizardAufraeumTimer);
+  const stand = dok.einstellungen.assistent;
   wizardOffen = true;
-  wizardSchritt = 0;
-  wizardUnterindex = 0;
+  if (fortsetzen && stand.modus) wizardModus = stand.modus;
+  wizardSchritt = fortsetzen ? Math.min(Math.max(stand.schritt, 0), WIZARD_SCHRITTE.length - 1) : 0;
+  wizardUnterindex = fortsetzen ? Math.max(stand.unterindex, 0) : 0;
   wizardVorlageEingefuegt = false;
   wizardEinnahmenVorlageEingefuegt = false;
   wizardLetzteSeite = null;
+  wizardUebersprungen = new Set(dok.budgetposten.filter((p) => !p.aktiv).map((p) => p.id));
+  stand.abgeschlossen = false;
   renderWizardSchritt();
   aktualisiereScrollSperre();
   const overlay = $('wizard-overlay');
@@ -1510,6 +1861,10 @@ function wizardOeffnen() {
 function wizardSchliessen(abgeschlossen) {
   if (!wizardOffen) return;
   wizardLeereAufraeumen();
+  const stand = dok.einstellungen.assistent;
+  const unterwegs = !abgeschlossen && (wizardSchritt > 0 || wizardUnterindex > 0);
+  if (abgeschlossen) { stand.abgeschlossen = true; stand.schritt = 0; stand.unterindex = 0; }
+  sichern(); renderNurTab();
   const overlay = $('wizard-overlay'), sheet = $('wizard-sheet');
   wizardOffen = false;
   overlay.classList.remove('offen');
@@ -1527,6 +1882,7 @@ function wizardSchliessen(abgeschlossen) {
     wizardAufraeumTimer = setTimeout(aufraeumen, 400);
   }
   if (abgeschlossen) zeigeToast('Eingerichtet');
+  else if (unterwegs) zeigeToast('Fortschritt gesichert');
 }
 
 function wizardWeiter() {
@@ -1610,6 +1966,9 @@ function wizardFokussiere(entity, id, feld) {
    diesen Schritt faellt das Feld auf den alten Stand aus dok zurueck. */
 function wizardFeldUebernehmen() {
   const el = document.activeElement;
+  /* Ein Feld, das nur den Vorschlag in den Platzhalter geschoben hat,
+     enthaelt keine Eingabe — es darf nichts uebernehmen. */
+  if (el && el.dataset && el.dataset.alt !== undefined) return;
   if (el && el.dataset && el.dataset.feld && el.closest && el.closest('#wizard-inhalt')) {
     feldGeaendert(el, false); /* nur speichern, kein Neuaufbau */
   }
@@ -1669,9 +2028,12 @@ function feldHTML(label, typ, entity, id, feld, wert, extra) {
   const listAttr = extra.list ? ' list="' + extra.list + '"' : '';
   const stepAttr = extra.step ? ' step="' + extra.step + '"' : '';
   const inputmode = typ === 'number' ? ' inputmode="decimal"' : '';
+  /* Ein Vorschlagswert wird beim Antippen ganz markiert, damit die erste
+     getippte Ziffer ihn ersetzt statt sich dazuzustellen. */
+  const vorschlag = extra.vorschlag ? ' data-vorschlag="1" class="vorschlag"' : '';
   return '<div class="feld"><label>' + label + '</label><input type="' + typ + '" data-entity="' + entity +
     '" data-id="' + id + '" data-feld="' + feld + '" value="' + escapeHtml(wert == null ? '' : wert) + '"' +
-    listAttr + stepAttr + inputmode + '></div>';
+    listAttr + stepAttr + inputmode + vorschlag + '></div>';
 }
 
 function auswahlHTML(label, entity, id, feld, wert, paare, rohHtml) {
@@ -1895,7 +2257,8 @@ function einnahmeFormHTML(e) {
 function postenZeileHTML(p) {
   const k = dok.kategorien.find((x) => x.id === p.kategorieId) || { name: '', gruppe: '' };
   const name = k.name && k.name.trim() ? escapeHtml(k.name) : '<i>(ohne Bezeichnung)</i>';
-  const sub = kostenartName(p.kostenart) + ' · ' + traegerName(p.traeger) + ' · ' + rhythmusName(p.rhythmus);
+  const sub = kostenartName(p.kostenart) + ' · ' + traegerName(p.traeger) + ' · ' + rhythmusName(p.rhythmus) +
+    (p.vorschlag ? ' · Vorschlag' : '');
   return '<div class="item' + (p.aktiv ? '' : ' inaktiv') + '">' +
     '<div class="item-kopf" data-action="oeffnen" data-entity="budgetposten" data-id="' + p.id + '">' +
     '<span class="chev">›</span><div class="haupt"><b>' + name +
@@ -1903,13 +2266,18 @@ function postenZeileHTML(p) {
 }
 
 function postenFormHTML(p, k) {
+  /* Vorbereitete Kostenstellen sind fest beschriftet — dieselbe Regel wie
+     im Assistenten, damit dieselbe Zeile überall dasselbe bedeutet. */
+  const v = vorlageVon(p);
   return '<div class="editform">' +
-    feldHTML('Bezeichnung', 'text', 'kategorie', k.id, 'name', k.name) +
-    gruppeFeldHTML(k) +
+    (v ? festFeldHTML('Bezeichnung', k.name, v.hinweis || null)
+       : feldHTML('Bezeichnung', 'text', 'kategorie', k.id, 'name', k.name)) +
+    (v ? festFeldHTML('Gruppe', k.gruppe, FELD_INFO.gruppe) : gruppeFeldHTML(k)) +
     '<div class="feldzeile">' +
-      feldHTML('Betrag (CHF)', 'number', 'budgetposten', p.id, 'betrag', p.betrag, { step: '0.05' }) +
-      auswahlHTML('Kostenart', 'budgetposten', p.id, 'kostenart', p.kostenart,
-        [['D', 'D — Dauerauftrag'], ['R', 'R — Rückstellung'], ['V', 'V — Variabel']]) +
+      feldHTML('Betrag (CHF)', 'number', 'budgetposten', p.id, 'betrag', p.betrag, { step: '0.05', vorschlag: p.vorschlag }) +
+      (v ? festFeldHTML('Kostenart', kostenartName(p.kostenart), FELD_INFO.kostenart)
+         : auswahlHTML('Kostenart' + infoKnopfHTML(FELD_INFO.kostenart), 'budgetposten', p.id, 'kostenart', p.kostenart,
+           [['D', 'D — Dauerauftrag'], ['R', 'R — Rückstellung'], ['V', 'V — Variabel']])) +
     '</div>' +
     auswahlHTML('Träger', 'budgetposten', p.id, 'traeger', p.traeger, null, traegerOptionsHTML(p.traeger)) +
     auswahlHTML('Rhythmus', 'budgetposten', p.id, 'rhythmus', p.rhythmus, RHYTHMEN) +
@@ -2522,6 +2890,11 @@ function personenFelderHTML() {
 function renderMehr() {
   $('personen-felder').innerHTML = personenFelderHTML();
 
+  /* Abgebrochener Durchlauf: der Knopf fuehrt an die zuletzt gezeigte
+     Seite zurueck statt an den Anfang. */
+  const stand = dok.einstellungen.assistent;
+  $('wizard-knopf').textContent = stand.abgeschlossen ? 'Assistent erneut starten' : 'Assistent fortsetzen';
+
   $('umschalt-mehr').textContent = 'Inaktive: ' + (inaktiveSichtbar.mehr ? 'ein' : 'aus');
   const toepfeListe = dok.toepfe.filter((t) => inaktiveSichtbar.mehr || t.aktiv);
   $('liste-toepfe').innerHTML = toepfeListe.length ? toepfeListe.map(topfZeileHTML).join('') : '<p class="leer">Noch keine Töpfe.</p>';
@@ -2813,7 +3186,9 @@ function behandeln(action, el) {
     case 'sicherung-teilen': sicherungTeilen(); break;
     case 'sicherung-herunterladen': sicherungHerunterladen(); break;
     case 'sicherung-kopieren': sicherungKopieren(); break;
-    case 'wizard-oeffnen': wizardOeffnen(); break;
+    /* Ein nicht abgeschlossener Assistent wird fortgesetzt, ein
+       abgeschlossener beginnt von vorne (siehe renderMehr). */
+    case 'wizard-oeffnen': wizardOeffnen(!dok.einstellungen.assistent.abgeschlossen); break;
     case 'wizard-schliessen': wizardSchliessen(false); break;
     case 'wizard-weiter': wizardWeiter(); break;
     case 'wizard-zurueck': wizardZurueck(); break;
@@ -2857,9 +3232,32 @@ document.addEventListener('keydown', (e) => {
   if (el) { e.preventDefault(); behandeln(el.dataset.action, el); }
 });
 
+/* Ein Vorschlagsbetrag weicht beim Antippen zur Seite: er wandert in den
+   Platzhalter, das Feld ist leer und die erste Ziffer steht sauber darin.
+   Wer nichts eintippt, bekommt ihn beim Verlassen zurueck — im Dokument
+   bleibt er ohnehin die ganze Zeit stehen. */
+document.addEventListener('focusin', (e) => {
+  const el = e.target;
+  if (!el || !el.dataset || !el.dataset.vorschlag || el.value === '') return;
+  el.dataset.alt = el.value;
+  el.placeholder = el.value;
+  el.value = '';
+});
+
+document.addEventListener('focusout', (e) => {
+  const el = e.target;
+  if (!el || !el.dataset || !el.dataset.alt) return;
+  if (el.value === '') el.value = el.dataset.alt;
+  delete el.dataset.alt;
+  el.placeholder = '';
+});
+
 document.addEventListener('input', (e) => {
   const el = e.target.closest('[data-feld]');
-  if (el && el.tagName === 'INPUT' && el.type !== 'month' && el.type !== 'date') feldGeaendert(el, false);
+  if (!el) return;
+  /* Sobald getippt wurde, gilt die Eingabe — auch eine geleerte. */
+  if (el.dataset.alt !== undefined) { delete el.dataset.alt; el.placeholder = ''; }
+  if (el.tagName === 'INPUT' && el.type !== 'month' && el.type !== 'date') feldGeaendert(el, false);
 });
 
 document.addEventListener('change', (e) => {
@@ -2871,6 +3269,8 @@ document.addEventListener('change', (e) => {
   if (gEl) { gruppeGewaehlt(gEl); return; }
   const mmEl = e.target.closest('[data-action="wizard-13tes-monat"]');
   if (mmEl) { wizard13tesMonatGewaehlt(mmEl); return; }
+  const tEl = e.target.closest('[data-action="wizard-traeger"]');
+  if (tEl) { wizardTraegerGewaehlt(tEl); return; }
   const fEl = e.target.closest('[data-action="faellig-monat"]');
   if (fEl) { faelligMonatGewaehlt(fEl); return; }
   const bEl = e.target.closest('[data-action="budget-gruppierung"]');
@@ -2886,6 +3286,9 @@ document.addEventListener('change', (e) => {
     if (obj) obj.faelligMonate = faelligMonateAus(obj.rhythmus, (obj.faelligMonate || [])[0] || 0);
     sichern();
     sheetInhaltNeu();
+    /* Im Assistenten haengt am Rhythmus das Feld "Erste Zahlung" — die
+       Seite muss darum ebenfalls neu aufgebaut werden. */
+    if (wizardOffen && el.closest('#wizard-inhalt')) renderWizardSchritt();
     renderAktuellerTab();
     return;
   }
@@ -3027,7 +3430,9 @@ lesen()
     log(d ? 'Bestehende Daten geladen.' : 'Keine Daten gefunden, neu begonnen.');
     uebersichtMonat = clampMonat(monatHeute());
     renderAlles();
-    if (!dok.personen[0].name && !dok.personen[1].name) wizardOeffnen(); /* allererster Start */
+    /* Erster Start — oder ein Durchlauf, der nie bis "Fertig" kam: dann
+       genau dort weitermachen, wo er abgebrochen wurde. */
+    if (!dok.einstellungen.assistent.abgeschlossen) wizardOeffnen(true);
     return schreiben(dok).then(
       () => befund('speicher', true, 'liest, schreibt'),
       (e) => { befund('speicher', false, 'nur lesen'); log('Schreibprobe fehlgeschlagen: ' + e); }
