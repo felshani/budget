@@ -51,6 +51,23 @@ Legende zusammen gelesen werden.
 - Format CHF 1'234.55, tabular-nums, gleiche Schriftfamilie
   wie der Rest.
 
+## Vorbelegte Beträge
+- Vorbereitete Kostenstellen tragen einen Vorschlagsbetrag. Er steht in
+  gedämpfter Schrift, darunter eine Zeile, die ihn als Vorschlag ausweist.
+- Beim Antippen wandert der Vorschlag in den Platzhalter und das Feld ist
+  leer: die erste Ziffer steht sauber darin, statt sich in die Zahl zu
+  schieben. Ohne Eingabe kommt er beim Verlassen zurück.
+- Sobald ein Betrag von Hand kommt, verschwindet die Markierung. Sie taucht
+  nie wieder auf — auch nicht, wenn derselbe Wert erneut eingetippt wird.
+
+## Feste Felder
+- Was die App vorgibt (Bezeichnung, Gruppe und Kostenart einer vorbereiteten
+  Kostenstelle), steht als Text über einer dünnen Linie, nicht in einem
+  Rahmen. Ein Rahmen verspricht Bedienbarkeit.
+- Jedes Feld, dessen Begriff nicht selbsterklärend ist, bekommt ein ⓘ neben
+  dem Beschriftungstext. Das Fenster bleibt klein: höchstens vier Punkte,
+  je ein Stichwort und ein kurzer Satz.
+
 ## Nach dem Speichern
 - Sheet schliesst, kurze Bestätigung (Toast), Liste aktualisiert.
   Keine Erfolgsseite.
