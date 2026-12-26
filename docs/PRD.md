@@ -391,7 +391,8 @@ eines neuen Jahres fragt die App nach den aktuellen Werten.
     "waehrung": "CHF",
     "startmonat": "2026-09",
     "assistent": { "modus": "einfach", "schritt": 3, "unterindex": 12,
-                   "abgeschlossen": false }
+                   "seite": "b12", "abgeschlossen": false,
+                   "wiederholung": false }
   },
   "stammdaten": {
     "2026": { "saeule3aMax": null, "serafeJahr": null, "franchise": null }
@@ -496,15 +497,19 @@ eines neuen Jahres fragt die App nach den aktuellen Werten.
   einen Eintrag der Assistenten-Vorlage. Daran erkennt die App eine bereits
   angelegte Kostenstelle wieder — auch wenn sie stillgelegt oder auf einen
   anderen Träger umgestellt wurde — und legt sie nie ein zweites Mal an.
-  Bezeichnung, Gruppe und Kostenart sind bei diesen Posten fest; Träger,
-  Rhythmus und Betrag bleiben Nutzereingaben.
+  Bezeichnung und Gruppe sind bei diesen Posten fest; Kostenart, Träger,
+  Rhythmus und Betrag sind nur vorausgewählt und bleiben Nutzereingaben.
 - **`vorschlag` markiert einen Betrag, den niemand bestätigt hat.** Die App füllt
   gängige Positionen mit einem knapp bemessenen Vorschlag vor. Sobald ein Betrag
   von Hand kommt, fällt die Markierung weg. Der Wert zählt in der Rechnung ab der
   ersten Minute — die Markierung sagt nur, woher er stammt.
 - **`einstellungen.assistent` ist der Stand des Einstiegs.** Schritt, Unterseite
   und Modus stehen im Dokument, nicht im Oberflächenzustand: ein abgebrochener
-  Durchlauf geht beim nächsten Start an derselben Stelle weiter.
+  Durchlauf geht beim nächsten Start an derselben Stelle weiter. `seite` hält die
+  Kennung des zuletzt gezeigten Eintrags, weil sich Nummern verschieben, wenn
+  Kostenstellen abgewählt werden. `wiederholung` steht auf `true`, wenn ein
+  fertiger Einstieg erneut durchlaufen wird — dann öffnet er sich beim Start
+  nicht von selbst, „Fortsetzen" steht unter Mehr.
 
 ---
 

@@ -66,6 +66,9 @@ h4{font-size:13px;margin:0 0 8px;font-weight:650;color:var(--ink-soft);text-tran
 .statuszeile{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 14px;font-size:12px;color:var(--ink-soft);margin:0 0 14px}
 .warn{color:var(--stamp)!important;font-weight:600}
 
+/* hidden gewinnt immer, auch gegen Klassen mit eigenem display */
+[hidden]{display:none!important}
+
 main{display:block;padding-bottom:96px}
 .page{display:none}
 .page.active{display:block}
@@ -77,6 +80,29 @@ section{
 section.plain{padding-bottom:16px}
 h2{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-soft);
    font-weight:600;margin:0 0 12px}
+
+/* Antippbare Zeile: eine Zahl, dahinter das Detailfenster */
+.tipp-zeile{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:transparent;
+  border:0;border-bottom:1px solid var(--rule);border-radius:0;color:var(--ink);padding:16px 0;min-height:56px}
+.tipp-zeile:last-child{border-bottom:0}
+.tipp-zeile .name{flex:1;min-width:0;font-size:16px;font-weight:550}
+.tipp-zeile .name small{display:block;font-size:12.5px;font-weight:400;color:var(--ink-soft);margin-top:2px}
+.tipp-zeile .zahl{font-family:var(--mono);font-size:17px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tipp-zeile .zahl.minus{color:var(--stamp)}
+.tipp-zeile .zahl.stumm{font-family:var(--sans);font-size:12.5px;font-weight:400;color:var(--ink-soft)}
+.tipp-zeile .pfeil{color:var(--ink-soft);font-size:18px;line-height:1}
+section.tipp-liste{padding:0 16px}
+/* Inhalt des Detailfensters */
+.detail-zahl{font-family:var(--mono);font-size:32px;font-weight:650;text-align:center;margin:0;font-variant-numeric:tabular-nums}
+.detail-zahl.plus{color:var(--ok)}
+.detail-zahl.minus{color:var(--stamp)}
+.detail-sub{text-align:center;color:var(--ink-soft);font-size:14px;margin:4px 0 20px}
+.detail-block{margin:0 0 28px}
+.detail-block h2{margin-bottom:6px}
+.segment.voll{display:flex;margin:10px 0 6px}
+.segment.voll button{flex:1;padding:12px 6px;min-height:44px}
+.frei-zeile{display:flex;gap:10px;margin:12px 0 4px}
+.frei-zeile .feld{flex:1}
 
 .tabkopf{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-bottom:10px}
 .tabkopf select{flex:1;min-width:0}
@@ -141,6 +167,10 @@ button{
   padding:11px 15px;border-radius:9px;border:1px solid var(--ink);
   background:var(--ink);color:var(--card);cursor:pointer;
 }
+label.knopf{display:inline-block;font-size:14.5px;font-weight:550;padding:11px 15px;border-radius:9px;
+  border:1px solid var(--rule);color:var(--ink);cursor:pointer}
+label.knopf:focus-within{outline:2px solid var(--ok);outline-offset:2px}
+label.knopf input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
 button.ghost{background:transparent;color:var(--ink);border-color:var(--rule)}
 button.klein{padding:6px 11px;font-size:12.5px}
 button:active{opacity:.72}
@@ -234,13 +264,9 @@ button:active{opacity:.72}
 .dia-wert{margin:0 0 6px;font-size:14px;color:var(--ink-soft);min-height:20px}
 .dia-wert b{color:var(--ink);font-weight:650}
 
-/* Abgesetzte Zusammenfassung (z.B. "Total"): bewusst OHNE Kartenrahmen,
-   damit sie sich klar von den echten Karten darueber unterscheidet */
-.zusammenfassung{padding:10px 2px 4px;margin-bottom:24px}
-.zusammenfassung h4{margin:0 0 4px}
 
 /* Groesste Kennzahl der App: nur einmal pro Screen, DESIGN.md */
-.hero{text-align:center;padding:6px 0 2px}
+.hero{text-align:center;padding:18px 0 16px}
 .hero-label{margin:0 0 6px;font-size:13px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.05em}
 .hero-zahl{margin:0;font-size:44px;font-weight:650;font-family:var(--mono);letter-spacing:-.01em;
   font-variant-numeric:tabular-nums;color:var(--ink)}
@@ -346,6 +372,12 @@ nav.tabbar button:active{opacity:.7}
 .sheet-schliessen{position:absolute;left:8px;top:4px;background:transparent;border:0;
   color:var(--ink-soft);font-size:22px;line-height:1;padding:6px 8px;border-radius:8px}
 .sheet-titel{margin:0;font-size:16px;font-weight:650;text-align:center}
+/* Farbe der Kostengruppe im Kopf des Assistenten: dieselbe Farbe wie im
+   Kreisdiagramm, aber nur als Toenung und Linie (siehe DESIGN.md). */
+.wizard-kopf{position:relative;flex:0 0 auto}
+.wizard-kopf>*{position:relative}
+.wizard-kopf.mit-gruppe::before{content:"";position:absolute;inset:0;background:var(--gruppe);opacity:.2}
+.wizard-kopf.mit-gruppe .sheet-kopf{border-bottom:4px solid var(--gruppe)}
 .wizard-fortschritt{margin:8px 0 0;font-size:12px;font-weight:650;letter-spacing:.03em;
   color:var(--ink-soft);text-align:center;text-transform:uppercase}
 .sheet-inhalt{padding:20px;overflow-y:auto;flex:1;min-width:0}
@@ -425,23 +457,12 @@ nav.tabbar button:active{opacity:.7}
     <!-- ===================== Uebersicht ===================== -->
     <section class="page active" id="seite-uebersicht" style="background:transparent;border:0;padding:0;margin:0">
 
-      <section class="hero">
+      <section class="hero tippbar" data-action="detail" data-art="spar" role="button" tabindex="0">
         <p class="hero-label">Sparbetrag</p>
         <p class="hero-zahl" id="hero-zahl"></p>
-        <p class="hero-sub" id="hero-sub"></p>
+        <p class="hero-sub"><span id="hero-sub"></span> <span aria-hidden="true">&rsaquo;</span></p>
       </section>
-
-      <section>
-        <h2 id="uebersicht-brutto-titel"></h2>
-        <div id="uebersicht-brutto"></div>
-        <p class="note" id="uebersicht-brutto-note" style="margin:10px 0 12px"></p>
-      </section>
-
-      <h2 id="uebersicht-toepfe-titel"></h2>
-      <div id="uebersicht-toepfe"></div>
-
-      <h2 id="uebersicht-personen-titel"></h2>
-      <div id="uebersicht-personen"></div>
+      <section class="tipp-liste" id="uebersicht-zeilen"></section>
     </section>
 
     <!-- ===================== Budget ===================== -->
@@ -451,19 +472,10 @@ nav.tabbar button:active{opacity:.7}
           <option value="gruppe">Nach Gruppe</option>
           <option value="traeger">Nach Träger</option>
         </select>
-        <button type="button" class="ghost klein" data-action="inaktive-umschalten" data-tab="budget" id="umschalt-budget">Inaktive: aus</button>
       </div>
-
-      <section>
-        <div class="gruppenkopf"><h3>Einnahmen</h3>
-          <span class="kopfsumme" id="summe-einnahmen"></span>
-          <button type="button" data-action="einnahme-neu">+ Einnahme</button>
-        </div>
-        <div class="liste" id="liste-einnahmen"></div>
-      </section>
-
-      <div id="budget-gruppen"></div>
-
+      <h2 id="budget-titel"></h2>
+      <section class="tipp-liste" id="budget-einnahmen"></section>
+      <section class="tipp-liste" id="budget-gruppen"></section>
       <div class="btns"><button type="button" data-action="posten-neu">+ Neuer Posten</button></div>
     </section>
 
@@ -478,7 +490,12 @@ nav.tabbar button:active{opacity:.7}
       <section class="plain">
         <h2>Einstiegs-Assistent</h2>
         <p class="note" style="margin-bottom:12px">Führt Schritt für Schritt durch Personen, Einnahmen und Kostenstellen.</p>
-        <button type="button" class="ghost" id="wizard-knopf" data-action="wizard-oeffnen">Assistent erneut starten</button>
+        <p class="note" id="wizard-stand" style="margin-bottom:12px"></p>
+        <div class="btns" style="margin:0">
+          <button type="button" id="wizard-fortsetzen" data-action="wizard-fortsetzen">Fortsetzen</button>
+          <button type="button" class="ghost" data-action="wizard-neustart">Neu starten</button>
+        </div>
+        <p class="note" style="margin-top:10px">„Neu starten" beginnt bei der ersten Seite. Eure Eingaben bleiben erhalten.</p>
       </section>
 
       <section class="plain">
@@ -505,13 +522,12 @@ nav.tabbar button:active{opacity:.7}
       <section class="plain">
         <h2>Sicherung</h2>
         <p class="note" id="sicherung-status" style="margin-bottom:12px"></p>
-        <div class="btns" style="margin-top:0">
-          <button type="button" data-action="sicherung-teilen">Teilen</button>
-          <button type="button" class="ghost" data-action="sicherung-herunterladen">Speichern</button>
-          <button type="button" class="ghost" data-action="sicherung-kopieren">Kopieren</button>
+        <div class="btns" style="margin:0 0 10px">
+          <button type="button" data-action="sicherung-erstellen">Sicherung erstellen</button>
         </div>
-        <label for="sicherung-datei">Sicherung wiederherstellen</label>
-        <input type="file" id="sicherung-datei" accept="application/json,.json">
+        <p class="note" style="margin-bottom:18px">Erstellt eine Datei mit allen Daten. Im Teilen-Menü „In Dateien sichern" wählen, zum Beispiel in iCloud Drive. Die Datei ist nicht verschlüsselt — eure Löhne sind darin lesbar.</p>
+        <label class="knopf" for="sicherung-datei">Sicherung wiederherstellen<input type="file" id="sicherung-datei" accept="application/json,.json"></label>
+        <p class="note" style="margin-top:10px">Vor dem Übernehmen siehst du, was in der Datei steht.</p>
       </section>
 
       <section class="plain">
@@ -587,16 +603,34 @@ nav.tabbar button:active{opacity:.7}
 
   <div class="sheet-overlay wizard-overlay" id="wizard-overlay">
     <div class="sheet gross-sheet" id="wizard-sheet">
-      <div class="sheet-griff" aria-hidden="true"></div>
-      <p class="wizard-fortschritt" id="wizard-fortschritt"></p>
-      <div class="sheet-kopf">
-        <button type="button" class="sheet-schliessen" data-action="wizard-schliessen" aria-label="Schliessen">&times;</button>
-        <h3 class="sheet-titel" id="wizard-titel"></h3>
+      <div class="wizard-kopf" id="wizard-kopf">
+        <div class="sheet-griff" aria-hidden="true" style="margin-top:0;top:10px"></div>
+        <p class="wizard-fortschritt" id="wizard-fortschritt" style="padding-top:18px;margin-top:0"></p>
+        <div class="sheet-kopf">
+          <button type="button" class="sheet-schliessen" data-action="wizard-schliessen" aria-label="Schliessen">&times;</button>
+          <h3 class="sheet-titel" id="wizard-titel"></h3>
+        </div>
       </div>
       <div class="sheet-inhalt" id="wizard-inhalt"></div>
       <div class="sheet-fuss wizard-fuss">
         <button type="button" class="ghost wizard-zurueck-knopf" id="wizard-zurueck" data-action="wizard-zurueck" hidden>Zurück</button>
         <button type="button" class="sheet-primaer" id="wizard-primaer" data-action="wizard-weiter"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Detailfenster fuer Uebersicht, Budget und Wiederherstellung. Steht vor
+       dem Erfassen-Sheet, damit dieses darueber aufgeht. -->
+  <div class="sheet-overlay" id="detail-overlay">
+    <div class="sheet voll-sheet" id="detail-sheet">
+      <div class="sheet-kopf">
+        <button type="button" class="sheet-schliessen" data-action="detail-schliessen" aria-label="Schliessen">&times;</button>
+        <h3 class="sheet-titel" id="detail-titel"></h3>
+      </div>
+      <div class="sheet-inhalt" id="detail-inhalt"></div>
+      <div class="sheet-fuss">
+        <button type="button" class="sheet-primaer" id="detail-primaer"></button>
+        <button type="button" class="sheet-sekundaer" id="detail-sekundaer" data-action="detail-schliessen" hidden>Abbrechen</button>
       </div>
     </div>
   </div>
@@ -728,7 +762,7 @@ const AKTUELLE_VERSION = 3;
    Oberflaechenzustand: wer den Assistenten versehentlich verlaesst, soll
    beim naechsten Start an derselben Stelle weitermachen koennen. */
 function leererAssistentStand() {
-  return { modus: 'einfach', schritt: 0, unterindex: 0, abgeschlossen: false };
+  return { modus: 'einfach', schritt: 0, unterindex: 0, seite: '', abgeschlossen: false, wiederholung: false };
 }
 
 function leeresDokument() {
@@ -821,7 +855,6 @@ function migrieren(doc) {
       p.vorlage = id;
       k.name = v.name;
       k.gruppe = v.gruppe;
-      p.kostenart = v.kostenart;
     });
     budgetpostenOrdnen(doc.budgetposten);
     /* Wer bereits Namen erfasst hat, war im Assistenten — der soll nicht
@@ -1068,8 +1101,9 @@ function neueEinnahmeObjekt() {
   };
 }
 
-function neuerBudgetposten(gruppeVorschlag) {
+function neuerBudgetposten(gruppeVorschlag, traeger) {
   const { kat, posten } = neuerBudgetpostenObjekt(gruppeVorschlag);
+  if (traeger) posten.traeger = traeger;
   dok.kategorien.push(kat);
   dok.budgetposten.push(posten);
   sichern();
@@ -1336,9 +1370,9 @@ let wizardEinnahmenVorlageEingefuegt = false;
    strukturell (kein Anbieter-/Produktname, kein Personenname). Jede
    Vorlage hat einen festen Schluessel: daran erkennt der Assistent eine
    schon vorhandene Kostenstelle wieder, auch wenn sie stillgelegt oder
-   auf einen anderen Traeger umgestellt wurde. Bezeichnung, Gruppe und
-   Kostenart sind darum nicht aenderbar — Traeger, Rhythmus und Betrag
-   schon.
+   auf einen anderen Traeger umgestellt wurde. Bezeichnung und Gruppe sind
+   darum nicht aenderbar. Kostenart, Traeger, Rhythmus und Betrag sind
+   nur vorausgewaehlt.
 
    Die Reihenfolge ist der Ablauf im Assistenten: feste Wohnkosten,
    Steuern, Versicherungen und Vorsorge, Verkehr, laufender Haushalt,
@@ -1511,7 +1545,7 @@ function vorlageNach(id) {
 }
 
 /* Die Vorlage hinter einem Posten, oder null bei einer selbst erfassten
-   Kostenstelle. Nur Vorlagen sind fest (Bezeichnung, Gruppe, Kostenart). */
+   Kostenstelle. Nur Vorlagen sind fest (Bezeichnung, Gruppe). */
 function vorlageVon(posten) {
   return posten && posten.vorlage ? vorlageNach(posten.vorlage) : null;
 }
@@ -1568,7 +1602,7 @@ function wizardVorlageEinfuegenFehlende() {
    beiden (Assistent, Sheet) offen ist, bleibt der Hintergrund gesperrt —
    auch wenn beide gleichzeitig offen sind (Sheet ueber dem Assistenten). */
 function aktualisiereScrollSperre() {
-  document.body.style.overflow = (wizardOffen || sheetOffen || kuchenOffen) ? 'hidden' : '';
+  document.body.style.overflow = (wizardOffen || sheetOffen || kuchenOffen || detailOffen) ? 'hidden' : '';
 }
 
 /* Schlanke, assistenten-eigene Formulare: Betrag ist bewusst das
@@ -1629,7 +1663,7 @@ const FELD_INFO = {
   kostenart: [['D — Dauerauftrag', 'fester Betrag, geht jeden Monat gleich hoch ab'],
     ['R — Rückstellung', 'fällt selten an. Du legst monatlich einen Teil davon zurück'],
     ['V — Variabel', 'schwankt von Monat zu Monat, etwa der Einkauf'],
-    ['Wirkung', 'dient dem Überblick. Gerechnet wird mit Betrag und Rhythmus']],
+    ['Frei wählbar', 'dient nur dem Überblick. Gerechnet wird mit Betrag und Rhythmus']],
   traeger: [['Was das ist', 'wer die Rechnung bezahlt'],
     ['Ein Topf', 'gemeinsame Kosten. Beide zahlen monatlich in den Topf ein, nach Verteilschlüssel'],
     ['Eine Person', 'die Rechnung geht direkt vom Konto dieser Person ab'],
@@ -1660,9 +1694,7 @@ function wizardPostenFormHTML(p, k) {
     '</div>' + (p.vorschlag
       ? '<p class="note vorschlag-note">Vorschlag, eher knapp gerechnet. Beim Tippen wird er ersetzt.</p>' : '');
   const gruppeFeld = v ? festFeldHTML('Gruppe', k.gruppe, FELD_INFO.gruppe) : gruppeFeldHTML(k);
-  const kostenartFeld = v
-    ? festFeldHTML('Kostenart', kostenartName(p.kostenart), FELD_INFO.kostenart)
-    : auswahlHTML('Kostenart' + infoKnopfHTML(FELD_INFO.kostenart), 'budgetposten', p.id, 'kostenart', p.kostenart,
+  const kostenartFeld = auswahlHTML('Kostenart' + infoKnopfHTML(FELD_INFO.kostenart), 'budgetposten', p.id, 'kostenart', p.kostenart,
       [['D', 'D — Dauerauftrag'], ['R', 'R — Rückstellung'], ['V', 'V — Variabel']]);
   return '<div class="wizard-aktiv-zeile"><label class="wizard-aktiv-label">' +
     '<input type="checkbox" data-action="wizard-posten-umschalten-aktiv" data-id="' + p.id + '"' + (p.aktiv ? ' checked' : '') + '> aktiv</label></div>' +
@@ -1794,6 +1826,17 @@ function wizardInhaltHTML(schritt) {
   return hinweis + (aktuellerIndex === letzterIndex ? hinzufuegenHTML : '') + formHtml;
 }
 
+/* Titel und Farbe der Kostengruppe im Kopf — so ist beim Blaettern sofort
+   sichtbar, dass ein neuer Themenblock beginnt. */
+function wizardGruppeZeigen(posten) {
+  const k = posten && dok.kategorien.find((x) => x.id === posten.kategorieId);
+  const kopf = $('wizard-kopf');
+  kopf.classList.toggle('mit-gruppe', !!posten);
+  if (!posten) return;
+  kopf.style.setProperty('--gruppe', gruppenFarbe(k && k.gruppe));
+  $('wizard-titel').textContent = (k && k.gruppe) || 'Kostenstelle';
+}
+
 let wizardUnterindex = 0;
 let wizardLetzteSeite = null;
 
@@ -1812,6 +1855,7 @@ function renderWizardSchritt() {
     ? (schritt === 'einnahmen' ? 'Einnahme ' : 'Kostenstelle ') + (Math.min(wizardUnterindex, liste.length - 1) + 1) + ' von ' + liste.length
     : 'Schritt ' + (wizardSchritt + 1) + ' von ' + WIZARD_SCHRITTE.length;
   $('wizard-titel').textContent = WIZARD_TITEL[schritt];
+  wizardGruppeZeigen(schritt === 'kostenstellen' && liste.length ? liste[Math.min(wizardUnterindex, liste.length - 1)] : null);
   const inhalt = $('wizard-inhalt');
   /* Nur beim erneuten Rendern DERSELBEN Seite (Schritt + Unterindex, z.B.
      Rhythmus-Wechsel oder "aktiv"-Checkbox) die Scrollposition behalten —
@@ -1831,6 +1875,7 @@ function renderWizardSchritt() {
     stand.modus = wizardModus;
     stand.schritt = wizardSchritt;
     stand.unterindex = liste && liste.length ? Math.min(wizardUnterindex, liste.length - 1) : 0;
+    stand.seite = liste && liste.length ? liste[stand.unterindex].id : '';
     sichern();
   }
 }
@@ -1838,6 +1883,8 @@ function renderWizardSchritt() {
 /* fortsetzen: an der zuletzt gezeigten Seite weitermachen statt von vorn.
    Der Stand steht im Dokument (einstellungen.assistent), ueberlebt also
    auch das Schliessen der App. */
+let wizardWarFertig = false;
+
 function wizardOeffnen(fortsetzen) {
   clearTimeout(wizardAufraeumTimer);
   const stand = dok.einstellungen.assistent;
@@ -1848,7 +1895,16 @@ function wizardOeffnen(fortsetzen) {
   wizardVorlageEingefuegt = false;
   wizardEinnahmenVorlageEingefuegt = false;
   wizardLetzteSeite = null;
-  wizardUebersprungen = new Set(dok.budgetposten.filter((p) => !p.aktiv).map((p) => p.id));
+  const seite = fortsetzen ? stand.seite : '';
+  wizardUebersprungen = new Set(dok.budgetposten.filter((p) => !p.aktiv && p.id !== seite).map((p) => p.id));
+  /* Die Stelle haengt am Eintrag, nicht an der Nummer: abgewaehlte
+     Kostenstellen fallen beim Fortsetzen weg, die Nummern verschieben sich. */
+  if (seite) {
+    const i = (wizardAktuelleListe(WIZARD_SCHRITTE[wizardSchritt]) || []).findIndex((x) => x.id === seite);
+    if (i > -1) wizardUnterindex = i;
+  }
+  wizardWarFertig = stand.abgeschlossen;
+  if (wizardWarFertig) stand.wiederholung = true;
   stand.abgeschlossen = false;
   renderWizardSchritt();
   aktualisiereScrollSperre();
@@ -1863,7 +1919,9 @@ function wizardSchliessen(abgeschlossen) {
   wizardLeereAufraeumen();
   const stand = dok.einstellungen.assistent;
   const unterwegs = !abgeschlossen && (wizardSchritt > 0 || wizardUnterindex > 0);
-  if (abgeschlossen) { stand.abgeschlossen = true; stand.schritt = 0; stand.unterindex = 0; }
+  if (abgeschlossen) { stand.abgeschlossen = true; stand.schritt = 0; stand.unterindex = 0; stand.seite = ''; stand.wiederholung = false; }
+  /* Nur kurz hineingeschaut: ein fertiger Einstieg bleibt fertig. */
+  else if (!unterwegs && wizardWarFertig) stand.abgeschlossen = true;
   sichern(); renderNurTab();
   const overlay = $('wizard-overlay'), sheet = $('wizard-sheet');
   wizardOffen = false;
@@ -2018,6 +2076,7 @@ function gruppeGewaehlt(el) {
   if (!k) return;
   k.gruppe = el.value;
   sichern(); renderNurTab();
+  if (wizardOffen) wizardGruppeZeigen(dok.budgetposten.find((p) => p.kategorieId === k.id));
 }
 
 
@@ -2231,14 +2290,26 @@ function gruppeFeldHTML(k) {
 
 /* ---------- Budget ---------- */
 
-function einnahmeZeileHTML(e) {
-  const name = e.art && e.art.trim() ? escapeHtml(e.art) : '<i>(ohne Bezeichnung)</i>';
-  const sub = personName(e.personId) + ' · ' + rhythmusName(e.rhythmus);
-  return '<div class="item' + (e.aktiv ? '' : ' inaktiv') + '">' +
-    '<div class="item-kopf" data-action="oeffnen" data-entity="einnahme" data-id="' + e.id + '">' +
-    '<span class="chev">›</span><div class="haupt"><b>' + name + '</b><span>' + sub + '</span></div>' +
-    '<div class="betrag">' + formatCHF(e.betrag) + '</div></div></div>';
+/* Betrag einer Zeile im gewaehlten Zeitraum — dieselbe Groesse wie die Summe
+   darueber. Was tatsaechlich auf der Rechnung steht, folgt klein darunter. */
+function zeilenBetrag(x) { return betragGeglaettet(x) * (uebersichtSicht === 'jahr' ? 12 : 1); }
+
+function rechnungText(x) {
+  if (!Number(x.betrag)) return 'noch kein Betrag';
+  if (x.rhythmus === 'monatlich' && uebersichtSicht !== 'jahr') return 'monatlich';
+  return formatCHF(x.betrag) + ' ' + rhythmusName(x.rhythmus);
 }
+
+function listenZeileHTML(entity, x, name, zusatz) {
+  const titel = name && name.trim() ? escapeHtml(name) : '<i>(ohne Bezeichnung)</i>';
+  const sub = [rechnungText(x)].concat(zusatz.filter(Boolean)).join(' · ');
+  return '<div class="item' + (x.aktiv ? '' : ' inaktiv') + '">' +
+    '<div class="item-kopf" data-action="oeffnen" data-entity="' + entity + '" data-id="' + x.id + '">' +
+    '<div class="haupt"><b>' + titel + '</b><span>' + escapeHtml(sub) + '</span></div>' +
+    '<div class="betrag">' + formatCHF(zeilenBetrag(x)) + '</div><span class="chev">›</span></div></div>';
+}
+
+function einnahmeZeileHTML(e) { return listenZeileHTML('einnahme', e, e.art, [personName(e.personId)]); }
 
 function einnahmeFormHTML(e) {
   return '<div class="editform">' +
@@ -2254,15 +2325,11 @@ function einnahmeFormHTML(e) {
     '</div>';
 }
 
+function kategorieVon(p) { return dok.kategorien.find((x) => x.id === p.kategorieId) || { name: '', gruppe: '' }; }
+
 function postenZeileHTML(p) {
-  const k = dok.kategorien.find((x) => x.id === p.kategorieId) || { name: '', gruppe: '' };
-  const name = k.name && k.name.trim() ? escapeHtml(k.name) : '<i>(ohne Bezeichnung)</i>';
-  const sub = kostenartName(p.kostenart) + ' · ' + traegerName(p.traeger) + ' · ' + rhythmusName(p.rhythmus) +
-    (p.vorschlag ? ' · Vorschlag' : '');
-  return '<div class="item' + (p.aktiv ? '' : ' inaktiv') + '">' +
-    '<div class="item-kopf" data-action="oeffnen" data-entity="budgetposten" data-id="' + p.id + '">' +
-    '<span class="chev">›</span><div class="haupt"><b>' + name +
-    '</b><span>' + sub + '</span></div><div class="betrag">' + formatCHF(p.betrag) + '</div></div></div>';
+  return listenZeileHTML('budgetposten', p, kategorieVon(p).name,
+    [budgetGruppierung === 'gruppe' ? traegerName(p.traeger) : '', p.vorschlag ? 'Vorschlag' : '']);
 }
 
 function postenFormHTML(p, k) {
@@ -2275,9 +2342,8 @@ function postenFormHTML(p, k) {
     (v ? festFeldHTML('Gruppe', k.gruppe, FELD_INFO.gruppe) : gruppeFeldHTML(k)) +
     '<div class="feldzeile">' +
       feldHTML('Betrag (CHF)', 'number', 'budgetposten', p.id, 'betrag', p.betrag, { step: '0.05', vorschlag: p.vorschlag }) +
-      (v ? festFeldHTML('Kostenart', kostenartName(p.kostenart), FELD_INFO.kostenart)
-         : auswahlHTML('Kostenart' + infoKnopfHTML(FELD_INFO.kostenart), 'budgetposten', p.id, 'kostenart', p.kostenart,
-           [['D', 'D — Dauerauftrag'], ['R', 'R — Rückstellung'], ['V', 'V — Variabel']])) +
+      auswahlHTML('Kostenart' + infoKnopfHTML(FELD_INFO.kostenart), 'budgetposten', p.id, 'kostenart', p.kostenart,
+      [['D', 'D — Dauerauftrag'], ['R', 'R — Rückstellung'], ['V', 'V — Variabel']]) +
     '</div>' +
     auswahlHTML('Träger', 'budgetposten', p.id, 'traeger', p.traeger, null, traegerOptionsHTML(p.traeger)) +
     auswahlHTML('Rhythmus', 'budgetposten', p.id, 'rhythmus', p.rhythmus, RHYTHMEN) +
@@ -2287,85 +2353,223 @@ function postenFormHTML(p, k) {
     '</div>';
 }
 
-/* Summe einer Postengruppe im gewaehlten Zeitraum, als Kopfzeilen-Betrag. */
-function kopfsummeHTML(liste) {
-  return '<span class="kopfsumme">' + formatCHF(summeDurchschnitt(liste)) + '</span>';
+/* Eine Zeile mit genau einer Zahl; Antippen oeffnet das Detailfenster. */
+function tippZeileHTML(art, id, name, zahl, zusatz, farbe) {
+  return '<button type="button" class="tipp-zeile" data-action="detail" data-art="' + art + '" data-id="' + escapeHtml(id) + '">' +
+    (farbe ? '<span class="punkt-farbe" style="background:' + farbe + '"></span>' : '') +
+    '<span class="name">' + escapeHtml(name) + (zusatz ? '<small>' + escapeHtml(zusatz) + '</small>' : '') + '</span>' +
+    (zahl === null ? '<span class="zahl stumm">nicht aktiv</span>'
+      : '<span class="zahl' + (zahl < 0 ? ' minus' : '') + '">' + formatCHF(Math.round(zahl)) + '</span>') +
+    '<span class="pfeil" aria-hidden="true">›</span></button>';
 }
 
-function budgetPostenListeHTML(liste) {
-  return '<div class="liste">' + liste
-    .slice()
-    .sort((a, b) => {
-      const ka = dok.kategorien.find((x) => x.id === a.kategorieId) || { name: '' };
-      const kb = dok.kategorien.find((x) => x.id === b.kategorieId) || { name: '' };
-      return (ka.name || '').localeCompare(kb.name || '', 'de-CH');
-    })
-    .map(postenZeileHTML).join('') + '</div>';
+function gruppeVon(p) { return (kategorieVon(p).gruppe || '').trim() || 'Ohne Gruppe'; }
+function nurAktive(liste) { return liste.filter((x) => x.aktiv); }
+
+/* Posten eines Traegers oder einer Gruppe, je nach gewaehlter Gliederung. */
+function budgetPosten(schluessel) {
+  return dok.budgetposten.filter((p) => (budgetGruppierung === 'traeger' ? p.traeger : gruppeVon(p)) === schluessel);
 }
 
-/* Nach Kostengruppe: eine Karte je Gruppe, Summe im Kopf. */
-function budgetNachGruppeHTML(posten) {
-  const gruppen = {};
-  posten.forEach((p) => {
-    const k = dok.kategorien.find((x) => x.id === p.kategorieId) || { name: '', gruppe: '' };
-    const g = k.gruppe && k.gruppe.trim() ? k.gruppe : 'Ohne Gruppe';
-    (gruppen[g] = gruppen[g] || []).push(p);
-  });
-  const rang = (g) => {
-    const i = GRUPPEN.indexOf(g);
-    return i > -1 ? i : GRUPPEN.length;
-  };
-  return Object.keys(gruppen)
-    .sort((a, b) => (rang(a) - rang(b)) || a.localeCompare(b, 'de-CH'))
-    .map((g) =>
-    '<section><div class="gruppenkopf"><h3>' + escapeHtml(g) + '</h3>' +
-    kopfsummeHTML(gruppen[g]) +
-    '<button type="button" data-action="posten-neu" data-gruppe="' + escapeHtml(g) + '">+ Posten</button></div>' +
-    budgetPostenListeHTML(gruppen[g]) + '</section>'
-  ).join('');
+function budgetSchluessel() {
+  const vorhanden = [...new Set(dok.budgetposten.map((p) => budgetGruppierung === 'traeger' ? p.traeger : gruppeVon(p)))];
+  const folge = budgetGruppierung === 'traeger'
+    ? [...dok.toepfe, ...dok.personen].map((x) => x.id) : GRUPPEN;
+  const rang = (x) => { const i = folge.indexOf(x); return i < 0 ? folge.length : i; };
+  return vorhanden.sort((a, b) => (rang(a) - rang(b)) || a.localeCompare(b, 'de-CH'));
 }
 
-/* Nach Traeger, darin nach Kostenart — mit Zwischensummen je Kostenart. */
-function budgetNachTraegerHTML(posten) {
-  const traeger = {};
-  posten.forEach((p) => { (traeger[p.traeger] = traeger[p.traeger] || []).push(p); });
-  const reihenfolge = [...dok.toepfe.map((t) => t.id), ...dok.personen.map((p) => p.id)]
-    .filter((id) => traeger[id]);
-  Object.keys(traeger).forEach((id) => { if (!reihenfolge.includes(id)) reihenfolge.push(id); });
+function budgetSchluesselName(x) { return budgetGruppierung === 'traeger' ? traegerName(x) : x; }
 
-  return reihenfolge.map((id) => {
-    const liste = traeger[id];
-    let html = '<section><div class="gruppenkopf"><h3>' + escapeHtml(traegerName(id)) + '</h3>' +
-      kopfsummeHTML(liste) + '</div>';
-    [['D', 'Dauerauftrag'], ['R', 'Rückstellung'], ['V', 'Variabel']].forEach(([art, name]) => {
-      const teil = liste.filter((p) => p.kostenart === art);
-      if (!teil.length) return;
-      html += '<div class="unterkopf"><h4>' + name + '</h4>' + kopfsummeHTML(teil) + '</div>' +
-        budgetPostenListeHTML(teil);
+/* Der Tab zeigt nur Summen. Die einzelnen Kostenstellen stehen im
+   Detailfenster (detailPostenHTML, detailEinnahmenHTML). */
+function renderBudget() {
+  $('budget-gruppierung').value = budgetGruppierung;
+  $('budget-titel').innerHTML = (uebersichtSicht === 'jahr' ? 'Pro Jahr' : 'Durchschnitt pro Monat') + infoKnopfHTML([
+    ['Was die Zahlen zeigen', 'jährliche Rechnungen sind auf zwölf Monate verteilt. Steuern von 6’000 im Jahr zählen also 500 pro Monat'],
+    ['Einzelheiten', 'eine Zeile antippen, dann erscheinen alle Kostenstellen mit ihrem Rechnungsbetrag'],
+    ['Gerundet', 'hier auf ganze Franken, im Fenster genau']]);
+  $('budget-einnahmen').innerHTML = tippZeileHTML('einnahmen', '', 'Einnahmen', summeDurchschnitt(nurAktive(dok.einnahmen)));
+  const schluessel = budgetSchluessel();
+  $('budget-gruppen').innerHTML = schluessel.length ? schluessel.map((x) => {
+    const aktive = nurAktive(budgetPosten(x));
+    return tippZeileHTML('posten', x, budgetSchluesselName(x), aktive.length ? summeDurchschnitt(aktive) : null, '',
+      budgetGruppierung === 'gruppe' ? gruppenFarbe(x) : '');
+  }).join('') : '<p class="leer">Noch keine Kostenstellen erfasst. Mit „+ Neuer Posten" beginnen.</p>';
+}
+
+/* ---------- Detailfenster ----------
+   Vollbild fuer alles, was hinter einer Zahl steckt. Es wird bei jedem
+   Rendern des Tabs mit aufgefrischt, damit Aenderungen sofort stimmen. */
+
+let detailOffen = null; /* { art, id } */
+let detailTimer = null;
+
+function detailKopfzahl(betrag, sub, farbig) {
+  return '<p class="detail-zahl' + (farbig ? (betrag < 0 ? ' minus' : ' plus') : '') + '">' + formatCHF(betrag) + '</p>' +
+    '<p class="detail-sub">' + escapeHtml(sub) + '</p>';
+}
+
+function inaktiveKnopfHTML(liste) {
+  const n = liste.length - nurAktive(liste).length;
+  return n ? '<button type="button" class="ghost" data-action="inaktive-umschalten" data-tab="budget">' +
+    (inaktiveSichtbar.budget ? 'Inaktive ausblenden' : 'Inaktive anzeigen (' + n + ')') + '</button>' : '';
+}
+
+function detailListe(liste, zeile) {
+  return '<div class="liste">' + liste.filter((x) => inaktiveSichtbar.budget || x.aktiv)
+    .sort((a, b) => (b.aktiv - a.aktiv) || (zeilenBetrag(b) - zeilenBetrag(a)))
+    .map(zeile).join('') + '</div>';
+}
+
+function detailEinnahmenHTML() {
+  return detailKopfzahl(summeDurchschnitt(nurAktive(dok.einnahmen)), uebersichtSicht === 'jahr' ? 'pro Jahr' : 'Durchschnitt pro Monat') +
+    detailListe(dok.einnahmen, einnahmeZeileHTML) +
+    '<div class="btns"><button type="button" data-action="einnahme-neu">+ Einnahme</button>' + inaktiveKnopfHTML(dok.einnahmen) + '</div>';
+}
+
+function detailPostenHTML(id) {
+  const alle = budgetPosten(id);
+  let html = detailKopfzahl(summeDurchschnitt(nurAktive(alle)), uebersichtSicht === 'jahr' ? 'pro Jahr' : 'Durchschnitt pro Monat');
+  if (budgetGruppierung === 'traeger') {
+    ['D', 'R', 'V'].forEach((art) => {
+      const teil = alle.filter((p) => p.kostenart === art && (inaktiveSichtbar.budget || p.aktiv));
+      if (teil.length) html += '<div class="unterkopf"><h4>' + kostenartName(art) + '</h4><span class="kopfsumme">' +
+        formatCHF(summeDurchschnitt(nurAktive(teil))) + '</span></div>' + detailListe(teil, postenZeileHTML);
     });
-    return html + '</section>';
+  } else html += detailListe(alle, postenZeileHTML);
+  const vorgabe = budgetGruppierung === 'traeger' ? ' data-traeger="' : ' data-gruppe="';
+  return html + '<div class="btns"><button type="button" data-action="posten-neu"' + vorgabe +
+    escapeHtml(id === 'Ohne Gruppe' ? '' : id) + '">+ Neuer Posten</button>' + inaktiveKnopfHTML(alle) + '</div>';
+}
+
+function detailSparHTML() {
+  const r = uebersichtRechnung();
+  return detailKopfzahl(r.spar, zeitraumLabel(), true) +
+    zeileHTML('Einnahmen', r.einnahmen) + zeileHTML('− Eigene Kosten', r.eigene) +
+    zeileHTML('− Einzahlung in die Töpfe', r.einzahlung) + zeileHTML('Bleibt zum Sparen', r.spar, true) +
+    '<p class="note" style="margin-top:16px">Eigene Kosten zählen im Monat, in dem die Rechnung kommt. Die Einzahlung in die Töpfe ist jeden Monat gleich hoch, ' +
+    'weil jährliche Rechnungen darin auf zwölf Monate verteilt sind.</p>';
+}
+
+function detailPersonHTML(id) {
+  const p = uebersichtRechnung().personen.find((x) => x.id === id);
+  if (!p) return '';
+  return detailKopfzahl(p.bleibt, zeitraumLabel(), true) +
+    zeileHTML('Einnahmen', p.einnahmen) + zeileHTML('− Eigene Kosten', p.eigene) +
+    zeileHTML('− Einzahlung in die Töpfe', p.beitrag) + zeileHTML('Bleibt übrig', p.bleibt, true);
+}
+
+function topfWerteHTML(t) {
+  return zeileHTML('Kosten', t.kosten) + t.beitraege.map((b) =>
+    zeileHTML(personName(b.id) + ' (' + Math.round(b.anteil) + ' %)', b.betrag)).join('');
+}
+
+function detailToepfeHTML() {
+  const r = uebersichtRechnung();
+  if (!r.toepfe.length) return '<p class="leer">Noch keine Töpfe. Unter „Mehr" anlegen.</p>';
+  return detailKopfzahl(r.einzahlung, zeitraumLabel()) + r.toepfe.map((t) => {
+    const art = t.topf.verteilschluessel.art;
+    const knopf = (wert, text) => '<button type="button" class="' + (art === wert ? 'an' : '') + '" aria-pressed="' + (art === wert) +
+      '" data-action="topf-schluessel" data-id="' + t.topf.id + '" data-schluessel="' + wert + '">' + text + '</button>';
+    const [p1, p2] = dok.personen;
+    const a = t.topf.verteilschluessel.anteile || {};
+    return '<div class="detail-block"><h2>' + escapeHtml(t.topf.name || '(ohne Bezeichnung)') + '</h2>' +
+      '<div data-topfwerte="' + t.topf.id + '">' + topfWerteHTML(t) + '</div>' +
+      '<p class="note" style="margin-top:10px">Verteilschlüssel' + infoKnopfHTML([
+        ['Nach Einkommen', 'wer mehr verdient, zahlt im gleichen Verhältnis mehr ein'],
+        ['Hälftig', 'beide zahlen gleich viel'],
+        ['Frei', 'du bestimmst den Anteil selbst'],
+        ['Gilt für', 'alle Monate, auch vergangene']]) + '</p>' +
+      '<div class="segment voll">' + knopf('nachEinkommen', 'Nach Einkommen') + knopf('haelftig', 'Hälftig') + knopf('frei', 'Frei') + '</div>' +
+      (art === 'frei' ? '<div class="frei-zeile"><div class="feld"><label for="frei-' + t.topf.id + '">' + escapeHtml(personName(p1.id)) + ' (%)</label>' +
+        '<input type="number" inputmode="decimal" min="0" max="100" id="frei-' + t.topf.id + '" data-topfanteil="' + t.topf.id + '" value="' + (Number(a[p1.id]) || 0) + '"></div>' +
+        '<div class="feld"><label>' + escapeHtml(personName(p2.id)) + ' (%)</label><div class="fest" data-topfrest="' + t.topf.id + '">' + (Number(a[p2.id]) || 0) + '</div></div></div>' : '') +
+      '</div>';
   }).join('');
 }
 
-function renderBudget() {
-  const zeigeInaktiv = inaktiveSichtbar.budget;
-  $('umschalt-budget').textContent = 'Inaktive: ' + (zeigeInaktiv ? 'ein' : 'aus');
-  $('budget-gruppierung').value = budgetGruppierung;
-
-  const einnahmenListe = dok.einnahmen.filter((e) => zeigeInaktiv || e.aktiv);
-  $('summe-einnahmen').textContent = formatCHF(summeDurchschnitt(einnahmenListe.filter((e) => e.aktiv)));
-  $('liste-einnahmen').innerHTML = einnahmenListe.length
-    ? einnahmenListe.map(einnahmeZeileHTML).join('')
-    : '<p class="leer">Noch keine Einnahmen erfasst.</p>';
-
-  const posten = dok.budgetposten.filter((p) => zeigeInaktiv || p.aktiv);
-  let html;
-  if (posten.length === 0) {
-    html = '<section><p class="leer">Noch keine Budgetposten erfasst. Mit «+ Neuer Posten» beginnen.</p></section>';
-  } else {
-    html = budgetGruppierung === 'traeger' ? budgetNachTraegerHTML(posten) : budgetNachGruppeHTML(posten);
+/* Beim Umstellen auf "Frei" gilt zunaechst die bisherige Aufteilung — sonst
+   stuenden beide auf 0 % und niemand zahlte ein. */
+function topfSchluesselWaehlen(id, art) {
+  const t = findeObjekt('topf', id);
+  if (!t || t.verteilschluessel.art === art) return;
+  const [p1, p2] = dok.personen;
+  const v = t.verteilschluessel;
+  if (art === 'frei') {
+    const bisher = Math.round(anteilProTopf(t, einkommensAnteile(uebersichtMonat))[p1.id]);
+    v.anteile = { [p1.id]: bisher, [p2.id]: 100 - bisher };
   }
-  $('budget-gruppen').innerHTML = html;
+  v.art = art; v.bestaetigtAm = heutedatum();
+  sichern(); renderNurTab();
+}
+
+/* Waehrend des Tippens nur die Zahlen auffrischen, nicht das Eingabefeld. */
+function topfAnteilEingegeben(el) {
+  const t = findeObjekt('topf', el.dataset.topfanteil);
+  if (!t) return;
+  const [p1, p2] = dok.personen;
+  const wert = Math.min(100, Math.max(0, parseFloat(el.value) || 0));
+  t.verteilschluessel.anteile = { [p1.id]: wert, [p2.id]: Math.round((100 - wert) * 100) / 100 };
+  t.verteilschluessel.bestaetigtAm = heutedatum();
+  sichern(); RENDERFUNKTIONEN[tabAktuell]();
+  const werte = uebersichtRechnung().toepfe.find((x) => x.topf.id === t.id);
+  document.querySelector('[data-topfwerte="' + t.id + '"]').innerHTML = topfWerteHTML(werte);
+  document.querySelector('[data-topfrest="' + t.id + '"]').textContent = t.verteilschluessel.anteile[p2.id];
+}
+
+function detailSicherungHTML() {
+  const d = sicherungKandidat.doc;
+  const namen = d.personen.map((p) => p.name).filter(Boolean).join(' und ') || 'ohne Namen';
+  const zeile = (a, b) => '<div class="row"><div class="name"><b>' + a + '</b></div><div style="text-align:right;overflow-wrap:anywhere;min-width:0">' + escapeHtml(b) + '</div></div>';
+  return zeile('Datei', sicherungKandidat.name) +
+    zeile('Stand', d.geaendert ? formatDatum(d.geaendert) : 'unbekannt') + zeile('Personen', namen) +
+    zeile('Einnahmen', String(nurAktive(d.einnahmen).length)) +
+    zeile('Kostenstellen', nurAktive(d.budgetposten).length + ' aktiv') + zeile('Töpfe', String(nurAktive(d.toepfe).length)) +
+    '<p class="note warn" style="margin-top:18px">Beim Übernehmen werden alle Daten auf diesem Gerät durch den Inhalt dieser Datei ersetzt.</p>';
+}
+
+const DETAILS = {
+  spar: { titel: () => 'Sparbetrag', html: detailSparHTML },
+  toepfe: { titel: () => 'In die Töpfe', html: detailToepfeHTML },
+  person: { titel: (id) => 'Bei ' + personName(id) + ' bleibt', html: detailPersonHTML },
+  einnahmen: { titel: () => 'Einnahmen', html: detailEinnahmenHTML },
+  posten: { titel: budgetSchluesselName, html: detailPostenHTML },
+  sicherung: { titel: () => 'Sicherung wiederherstellen', html: detailSicherungHTML, primaer: ['Übernehmen', 'sicherung-uebernehmen'] }
+};
+
+function renderDetail() {
+  if (!detailOffen) return;
+  const d = DETAILS[detailOffen.art], inhalt = $('detail-inhalt'), pos = inhalt.scrollTop;
+  $('detail-titel').textContent = d.titel(detailOffen.id);
+  inhalt.innerHTML = d.html(detailOffen.id);
+  inhalt.scrollTop = pos;
+  const [text, aktion] = d.primaer || ['Schliessen', 'detail-schliessen'];
+  $('detail-primaer').textContent = text;
+  $('detail-primaer').dataset.action = aktion;
+  $('detail-sekundaer').hidden = !d.primaer;
+}
+
+function detailOeffnen(art, id) {
+  clearTimeout(detailTimer);
+  detailOffen = { art, id };
+  inaktiveSichtbar.budget = false;
+  renderDetail();
+  $('detail-inhalt').scrollTop = 0;
+  aktualisiereScrollSperre();
+  const overlay = $('detail-overlay');
+  overlay.classList.add('sichtbar');
+  overlay.getBoundingClientRect(); /* Reflow erzwingen, damit die Transition greift */
+  requestAnimationFrame(() => requestAnimationFrame(() => { if (detailOffen) overlay.classList.add('offen'); }));
+}
+
+function detailSchliessen() {
+  if (!detailOffen) return;
+  detailOffen = null; sicherungKandidat = null;
+  $('detail-overlay').classList.remove('offen');
+  aktualisiereScrollSperre();
+  clearTimeout(detailTimer);
+  detailTimer = setTimeout(() => { if (!detailOffen) $('detail-overlay').classList.remove('sichtbar'); }, 350);
 }
 
 /* ---------- Analyse ----------
@@ -2645,7 +2849,7 @@ function mitteNameZeilen(name, budget) {
 /* Die Mitte des Rings: im Ruhezustand die Bezugsgroesse, beim Beruehren eines
    Stuecks dessen Name, Anteil und Betrag. Der Anteil ist die grosse Zahl. */
 function kuchenMitteHTML(zeilen, wert, neben) {
-  const oben = KUCHEN.cy - (neben ? 26 : 8) - (zeilen.length - 1) * 13;
+  const oben = KUCHEN.cy - (neben ? 26 : 14) - (zeilen.length - 1) * 13;
   let html = '';
   zeilen.forEach((z, i) => {
     html += '<text class="mitte-titel" x="' + KUCHEN.cx + '" y="' + (oben + i * 13) +
@@ -2814,12 +3018,12 @@ function renderAnalyse() {
      Klick-Verteiler das innerste [data-action] nimmt. */
   $('analyse-liste').innerHTML = ANALYSE_DIAGRAMME.map((d) => {
     const kuchen = d.id === 'kostenanteile';
-    const kopf = '<h2>' + escapeHtml(d.titel) + infoKnopfHTML(d.info) +
+    const kopf = '<h2>' + escapeHtml(d.titel) + infoKnopfHTML([['Was es zeigt', d.hinweis]].concat(d.info)) +
       (kuchen ? '<span class="h2-pfeil" aria-hidden="true">&rsaquo;</span>' : '') + '</h2>';
     const inhalt = kopf +
       (kuchen ? '' : '<p class="dia-wert" id="dia-wert-' + d.id + '"></p>') +
       '<div class="dia-wrap"><div class="dia-tip" hidden></div>' + d.zeichnen(reihe) + '</div>' +
-      '<p class="note" style="margin:8px 0 12px">' + escapeHtml(d.hinweis) + '</p>';
+      '<div style="height:12px"></div>';
     /* Kein <button>, weil der ⓘ-Knopf darin liegt — verschachtelte Knoepfe
        sind ungueltig. Rolle und Tastaturbedienung darum von Hand. */
     return kuchen
@@ -2832,48 +3036,18 @@ function renderAnalyse() {
 
 /* ---------- Mehr ---------- */
 
-function verteilschluesselKurzText(v) {
-  if (v.art === 'haelftig') return 'Verteilschlüssel: hälftig';
-  if (v.art === 'frei') return 'Verteilschlüssel: frei (' + (v.anteile.p1 || 0) + ' % / ' + (v.anteile.p2 || 0) + ' %)';
-  return 'Verteilschlüssel: nach Einkommensanteil';
-}
-
-function summeHinweisHTML(anteile) {
-  const summe = (Number(anteile.p1) || 0) + (Number(anteile.p2) || 0);
-  return '<p class="note' + (summe !== 100 ? ' warn' : '') + '">Summe: ' + summe + ' %' +
-    (summe !== 100 ? ' — sollte 100 % ergeben' : '') + '</p>';
-}
-
 function topfZeileHTML(t) {
   const name = t.name && t.name.trim() ? escapeHtml(t.name) : '<i>(ohne Bezeichnung)</i>';
-  const sub = verteilschluesselKurzText(t.verteilschluessel);
   return '<div class="item' + (t.aktiv ? '' : ' inaktiv') + '">' +
     '<div class="item-kopf" data-action="oeffnen" data-entity="topf" data-id="' + t.id + '">' +
-    '<span class="chev">›</span><div class="haupt"><b>' + name + '</b><span>' + sub + '</span></div>' +
-    '<div class="betrag">Sockel ' + formatCHF(t.sockel) + '</div></div></div>';
+    '<div class="haupt"><b>' + name + '</b><span>' + (t.aktiv ? 'aktiv' : 'Topf') + '</span></div><span class="chev">›</span></div></div>';
 }
 
 function topfFormHTML(t) {
-  const monat = uebersichtMonat || dok.einstellungen.startmonat;
-  let zusatz;
-  if (t.verteilschluessel.art === 'frei') {
-    zusatz = '<div class="feldzeile">' +
-      feldHTML('Anteil Person 1 (%)', 'number', 'topf', t.id, 'verteilschluessel.anteile.p1', t.verteilschluessel.anteile.p1 || 0, { step: '1' }) +
-      feldHTML('Anteil Person 2 (%)', 'number', 'topf', t.id, 'verteilschluessel.anteile.p2', t.verteilschluessel.anteile.p2 || 0, { step: '1' }) +
-      '</div>' + summeHinweisHTML(t.verteilschluessel.anteile);
-  } else if (t.verteilschluessel.art === 'nachEinkommen') {
-    const vorschlag = einkommensAnteile(monat);
-    zusatz = '<p class="note">Vorschlag nach aktuellem Einkommen: Person 1 ' + vorschlag.p1.toFixed(0) +
-      ' % · Person 2 ' + vorschlag.p2.toFixed(0) + ' %. Wirkt erst, sobald Einnahmen erfasst sind.</p>';
-  } else {
-    zusatz = '<p class="note">Hälftig: 50 % / 50 %.</p>';
-  }
   return '<div class="editform">' +
     feldHTML('Bezeichnung', 'text', 'topf', t.id, 'name', t.name) +
     feldHTML('Sockelbetrag (CHF)', 'number', 'topf', t.id, 'sockel', t.sockel, { step: '0.05' }) +
-    auswahlHTML('Verteilschlüssel', 'topf', t.id, 'verteilschluessel.art', t.verteilschluessel.art,
-      [['nachEinkommen', 'Nach Einkommensanteil'], ['haelftig', 'Hälftig'], ['frei', 'Frei']]) +
-    zusatz +
+    '<p class="note">Wer wie viel einzahlt, stellst du in der Übersicht unter „In die Töpfe" ein.</p>' +
     '</div>';
 }
 
@@ -2887,13 +3061,23 @@ function personenFelderHTML() {
   ).join('');
 }
 
+function wizardStandText(stand) {
+  const posten = dok.budgetposten.find((p) => p.id === stand.seite);
+  if (posten) return kategorieVon(posten).name + ' (' + traegerName(posten.traeger) + ')';
+  const einnahme = dok.einnahmen.find((e) => e.id === stand.seite);
+  if (einnahme) return einnahme.art + ' (' + personName(einnahme.personId) + ')';
+  return WIZARD_TITEL[WIZARD_SCHRITTE[stand.schritt]] || '';
+}
+
 function renderMehr() {
   $('personen-felder').innerHTML = personenFelderHTML();
 
-  /* Abgebrochener Durchlauf: der Knopf fuehrt an die zuletzt gezeigte
-     Seite zurueck statt an den Anfang. */
+  /* "Fortsetzen" gibt es nur, wenn jemand vorzeitig aufgehoert hat. */
   const stand = dok.einstellungen.assistent;
-  $('wizard-knopf').textContent = stand.abgeschlossen ? 'Assistent erneut starten' : 'Assistent fortsetzen';
+  const offen = !stand.abgeschlossen && (stand.schritt > 0 || stand.unterindex > 0);
+  $('wizard-fortsetzen').hidden = !offen;
+  $('wizard-stand').hidden = !offen;
+  $('wizard-stand').textContent = offen ? 'Unterbrochen bei: ' + wizardStandText(stand) : '';
 
   $('umschalt-mehr').textContent = 'Inaktive: ' + (inaktiveSichtbar.mehr ? 'ein' : 'aus');
   const toepfeListe = dok.toepfe.filter((t) => inaktiveSichtbar.mehr || t.aktiv);
@@ -2909,119 +3093,52 @@ function renderMehr() {
 
 /* ---------- Uebersicht ---------- */
 
-function renderUebersicht() {
-  const monat = uebersichtMonat;
-  const jahr = uebersichtSicht === 'jahr';
+/* Alle Zahlen der Uebersicht an einer Stelle — Tab und Detailfenster lesen
+   dasselbe Ergebnis. Der Verteilschluessel haengt an den Einnahmen des
+   jeweiligen Monats, darum wird monatsweise summiert. Ein stillgelegter
+   Topf zaehlt mit, solange noch Kosten auf ihm laufen. */
+function uebersichtRechnung() {
+  const toepfe = dok.toepfe.map((topf) => ({ topf, kosten: 0,
+    beitraege: dok.personen.map((p) => ({ id: p.id, betrag: 0, anteil: 0 })) }));
   const monate = zeitraumMonate();
-
-  /* Sparbetrag aus Sicht der privaten Konten: Lohn minus eigene Kosten
-     minus die feste Topfeinzahlung. Alle drei ueber dieselben Monate. */
+  monate.forEach((m) => {
+    const nachEinkommen = einkommensAnteile(m);
+    toepfe.forEach((t) => {
+      const kosten = dok.budgetposten.filter((p) => p.traeger === t.topf.id && istGueltig(p, m))
+        .reduce((a, p) => a + betragGeglaettet(p), 0);
+      const anteile = anteilProTopf(t.topf, nachEinkommen);
+      t.kosten += kosten;
+      t.beitraege.forEach((b) => {
+        const anteil = Number(anteile[b.id]) || 0;
+        b.betrag += kosten * anteil / 100;
+        b.anteil += anteil / monate.length;
+      });
+    });
+  });
   const einnahmen = summeZeitraum(dok.einnahmen);
   const eigene = summeZeitraum(eigenePosten(dok.budgetposten));
   const einzahlung = monate.reduce((a, m) => a + einzahlungInToepfe(m), 0);
-  const sparbetrag = einnahmen - eigene - einzahlung;
-
-  const heroEl = $('hero-zahl');
-  heroEl.textContent = formatCHF(sparbetrag);
-  heroEl.classList.toggle('minus', sparbetrag < 0);
-  heroEl.classList.toggle('plus', sparbetrag >= 0);
-  $('hero-sub').textContent = jahr ? 'im Jahr ' + jahrVon(monat) : 'im ' + monatLabel(monat);
-
-  $('uebersicht-brutto-titel').innerHTML = (jahr ? 'Im Jahr ' + jahrVon(monat) : 'In diesem Monat') +
-    infoKnopfHTML([
-      ['Einnahmen', 'Lohn und weitere Einnahmen, ' + (jahr ? 'über das ganze Jahr' : 'die in diesem Monat eingehen')],
-      ['Eigene Kosten', 'Rechnungen, die direkt vom eigenen Konto gehen — im Monat ihrer Zahlung'],
-      ['Einzahlung in die Töpfe', 'der feste Betrag für Haushalt und Ferien. Immer gleich hoch, jährliche Rechnungen sind darin auf zwölf Monate verteilt'],
-      ['Bleibt zum Sparen', 'was am Ende auf dem eigenen Konto liegen bleibt. Was die Töpfe später bezahlen, ändert daran nichts']
-    ]);
-
-  $('uebersicht-brutto').innerHTML =
-    zeileHTML('Einnahmen', einnahmen) +
-    zeileHTML('Eigene Kosten', eigene) +
-    zeileHTML('Einzahlung in die Töpfe', einzahlung) +
-    zeileHTML('Bleibt zum Sparen', sparbetrag, true);
-
-  $('uebersicht-brutto-note').textContent = jahr
-    ? 'Alle zwölf Monate des Jahres zusammengezählt. Posten zählen nur in den Monaten, in denen sie gültig sind.'
-    : 'Die Einzahlung in die Töpfe ist jeden Monat gleich hoch. Der Betrag ändert sich nur, wenn eigene Rechnungen anfallen oder der 13. Monatslohn kommt.';
-
-  /* Topfkosten und Beitraege je Monat aufsummieren: der Verteilschluessel
-     haengt an den Einnahmen des jeweiligen Monats. */
-  const aktiveToepfe = dok.toepfe.filter((t) => t.aktiv);
-  const kostenProTopf = {};
-  const beitragProTopf = {};
-  const summeProPerson = {};
-  dok.personen.forEach((p) => { summeProPerson[p.id] = 0; });
-  aktiveToepfe.forEach((t) => {
-    kostenProTopf[t.id] = 0;
-    beitragProTopf[t.id] = {};
-    dok.personen.forEach((p) => { beitragProTopf[t.id][p.id] = 0; });
+  const personen = dok.personen.map((p) => {
+    const ein = summeZeitraum(dok.einnahmen.filter((e) => e.personId === p.id));
+    const eig = summeZeitraum(dok.budgetposten.filter((x) => x.traeger === p.id));
+    const beitrag = toepfe.reduce((a, t) => a + t.beitraege.find((b) => b.id === p.id).betrag, 0);
+    return { id: p.id, einnahmen: ein, eigene: eig, beitrag, bleibt: ein - eig - beitrag };
   });
+  return { einnahmen, eigene, einzahlung, spar: einnahmen - eigene - einzahlung, personen,
+    toepfe: toepfe.filter((t) => t.topf.aktiv || t.kosten > 0) };
+}
 
-  monate.forEach((m) => {
-    const anteileM = einkommensAnteile(m);
-    aktiveToepfe.forEach((t) => {
-      const kostenM = dok.budgetposten
-        .filter((p) => p.traeger === t.id && istGueltig(p, m))
-        .reduce((a, p) => a + betragGeglaettet(p), 0);
-      kostenProTopf[t.id] += kostenM;
-      const verteilung = anteilProTopf(t, anteileM);
-      dok.personen.forEach((p) => {
-        const beitrag = kostenM * (Number(verteilung[p.id]) || 0) / 100;
-        beitragProTopf[t.id][p.id] += beitrag;
-        summeProPerson[p.id] += beitrag;
-      });
-    });
-  });
-
-  $('uebersicht-toepfe-titel').innerHTML = 'Beitrag an die Töpfe, ' + proZeitraum() +
-    infoKnopfHTML([
-      ['Was das ist', 'der Betrag, den jede Person ' + proZeitraum() + ' in den gemeinsamen Topf einzahlt'],
-      ['Immer gleich hoch', 'jährliche Rechnungen wie Steuern und Prämien sind auf zwölf Monate verteilt'],
-      ['Aufteilung', 'richtet sich nach dem Verteilschlüssel des Topfes — änderbar unter „Mehr"']
-    ]);
-
-  if (aktiveToepfe.length === 0) {
-    $('uebersicht-toepfe').innerHTML = '<p class="leer">Noch keine Töpfe.</p>';
-  } else {
-    let html = ''; let summeKosten = 0;
-    aktiveToepfe.forEach((t) => {
-      summeKosten += kostenProTopf[t.id];
-      html += '<section><h2>' + escapeHtml(t.name || '(ohne Bezeichnung)') + '</h2>' +
-        zeileHTML('Kosten', kostenProTopf[t.id]);
-      dok.personen.forEach((p) => {
-        html += zeileHTML(personName(p.id), beitragProTopf[t.id][p.id]);
-      });
-      html += '</section>';
-    });
-    html += '<div class="zusammenfassung"><h4>Total</h4>' + zeileHTML('Kosten', summeKosten, true);
-    dok.personen.forEach((p) => { html += zeileHTML(personName(p.id), summeProPerson[p.id], true); });
-    html += '</div>';
-    $('uebersicht-toepfe').innerHTML = html;
-  }
-
-  $('uebersicht-personen-titel').innerHTML = 'Je Person, ' + proZeitraum() +
-    infoKnopfHTML([
-      ['Einnahmen', 'Lohn und weitere Einnahmen dieser Person'],
-      ['Eigene Kosten', 'Rechnungen, die auf diese Person laufen — nicht auf einen gemeinsamen Topf'],
-      ['Bleibt übrig', 'was dieser Person zum Sparen bleibt. Die beiden Beträge zusammen ergeben den Sparbetrag oben']
-    ]);
-
-  /* Dieselbe Rechnung wie oben, nur je Person aufgeteilt — die Summe der
-     beiden Personen ergibt darum genau den Sparbetrag in der Kennzahl. */
-  let personenHTML = '';
-  dok.personen.forEach((p) => {
-    const eigeneEinnahmen = summeZeitraum(dok.einnahmen.filter((e) => e.personId === p.id));
-    const eigeneKosten = summeZeitraum(eigenePosten(dok.budgetposten).filter((x) => x.traeger === p.id));
-    const beitraege = summeProPerson[p.id] || 0;
-    personenHTML += '<section><h2>' + escapeHtml(personName(p.id)) + '</h2>' +
-      zeileHTML('Einnahmen', eigeneEinnahmen) +
-      zeileHTML('Eigene Kosten', eigeneKosten) +
-      zeileHTML('Einzahlung in die Töpfe', beitraege) +
-      zeileHTML('Bleibt übrig', eigeneEinnahmen - eigeneKosten - beitraege, true) +
-      '</section>';
-  });
-  $('uebersicht-personen').innerHTML = personenHTML;
+/* Vier Zahlen, mehr nicht. Der Rechenweg steht im Detailfenster. */
+function renderUebersicht() {
+  const r = uebersichtRechnung();
+  const hero = $('hero-zahl');
+  hero.textContent = formatCHF(Math.round(r.spar));
+  hero.classList.toggle('minus', r.spar < 0);
+  hero.classList.toggle('plus', r.spar >= 0);
+  $('hero-sub').textContent = 'im ' + zeitraumLabel();
+  $('uebersicht-zeilen').innerHTML =
+    tippZeileHTML('toepfe', '', 'In die Töpfe', r.einzahlung, r.toepfe.map((t) => t.topf.name || '(ohne Bezeichnung)').join(', ')) +
+    r.personen.map((p) => tippZeileHTML('person', p.id, 'Bei ' + personName(p.id) + ' bleibt', p.bleibt)).join('');
 }
 
 /* ---------- Sicherung ---------- */
@@ -3045,26 +3162,76 @@ function renderSicherungStatus() {
   });
 }
 
-function sicherungTeilen() {
-  const datei = sicherungsdatei();
-  if (!(navigator.canShare && navigator.canShare({ files: [datei] }))) {
-    log('Teilen von Dateien wird hier nicht unterstützt. „Speichern“ verwenden.');
-    return;
-  }
-  navigator.share({ files: [datei], title: datei.name })
-    .then(() => { dok.letzteSicherung = new Date().toISOString(); sichern(); renderSicherungStatus(); log('Gesichert: ' + datei.name); })
-    .catch((e) => log(e && e.name === 'AbortError' ? 'Teilen abgebrochen.' : 'Teilen: ' + e));
+function sicherungErledigt() {
+  dok.letzteSicherung = new Date().toISOString();
+  sichern(); renderSicherungStatus(); zeigeToast('Sicherung erstellt');
 }
 
-function sicherungHerunterladen() {
+/* Ein Knopf: Teilen-Menue, wo es das gibt, sonst ein Download. */
+function sicherungErstellen() {
   const datei = sicherungsdatei();
+  if (!(navigator.canShare && navigator.canShare({ files: [datei] }))) { sicherungHerunterladen(datei); return; }
+  navigator.share({ files: [datei], title: datei.name }).then(sicherungErledigt, (e) => {
+    if (e && e.name === 'AbortError') { zeigeToast('Keine Sicherung erstellt'); return; }
+    log('Teilen: ' + e); sicherungHerunterladen(datei);
+  });
+}
+
+function sicherungHerunterladen(datei) {
   const url = URL.createObjectURL(datei);
   const a = document.createElement('a');
   a.href = url; a.download = datei.name;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 4000);
-  dok.letzteSicherung = new Date().toISOString(); sichern(); renderSicherungStatus();
-  log('Gespeichert: ' + datei.name);
+  sicherungErledigt();
+}
+
+/* Gelesene, geprüfte, aber noch nicht uebernommene Datei: { name, doc } */
+let sicherungKandidat = null;
+
+/* Prueft, ob eine Datei wirklich eine Sicherung dieser App ist. Ohne diese
+   Pruefung ergaebe jedes beliebige JSON ein leeres Dokument. Gibt den
+   Grund der Ablehnung zurueck, oder null. */
+function sicherungMangel(roh) {
+  if (!roh || typeof roh !== 'object' || Array.isArray(roh) || !Number.isInteger(roh.schemaVersion) || roh.schemaVersion < 1) {
+    return 'Das ist keine Sicherung dieser App.';
+  }
+  if (roh.schemaVersion > AKTUELLE_VERSION) return 'Die Sicherung stammt aus einer neueren Fassung der App. Bitte zuerst die App aktualisieren.';
+  if (roh.schemaVersion < 2) return null; /* Fundament-Fassung, noch ohne Budgetdaten */
+  const vollstaendig = ['personen', 'toepfe', 'kategorien', 'budgetposten', 'einnahmen']
+    .every((k) => Array.isArray(roh[k]) && roh[k].every((x) => x && typeof x === 'object' && x.id));
+  return vollstaendig && roh.personen.length >= 2 ? null : 'Die Sicherung ist unvollständig oder beschädigt.';
+}
+
+function sicherungAblehnen(grund) {
+  infoOeffnen(JSON.stringify([['Nicht übernommen', grund], ['Deine Daten', 'sind unverändert']]));
+}
+
+function sicherungLesen(name, text) {
+  let roh;
+  try { roh = JSON.parse(text); } catch (e) { sicherungAblehnen('Die Datei ist nicht lesbar.'); return; }
+  const mangel = sicherungMangel(roh);
+  if (mangel) { sicherungAblehnen(mangel); return; }
+  try { sicherungKandidat = { name, doc: migrieren(roh) }; } catch (e) {
+    log('Sicherung: ' + e); sicherungAblehnen('Die Sicherung ist beschädigt.'); return;
+  }
+  detailOeffnen('sicherung', '');
+}
+
+function sicherungUebernehmen() {
+  if (!sicherungKandidat) return;
+  const { name, doc } = sicherungKandidat;
+  /* Der Stand der Datei ist per Definition gesichert */
+  if (doc.geaendert && (!doc.letzteSicherung || doc.letzteSicherung < doc.geaendert)) doc.letzteSicherung = doc.geaendert;
+  clearTimeout(speicherTimer);
+  schreiben(doc).then(() => {
+    dok = doc;
+    detailSchliessen();
+    uebersichtMonat = clampMonat(monatHeute());
+    renderAlles(); tabWechseln('uebersicht'); window.scrollTo(0, 0);
+    zeigeToast('Sicherung übernommen');
+    log('Sicherung geladen: ' + name);
+  }, (e) => { log('Sicherung: ' + e); sicherungAblehnen('Das Speichern auf dem Gerät ist fehlgeschlagen.'); });
 }
 
 /* Setzt das ganze Dokument zurueck — bewusst nur ueber eine ausdrueckliche
@@ -3073,23 +3240,12 @@ function allesZuruecksetzen() {
   if (!confirm('Wirklich alle Daten löschen? Personen, Einnahmen, Kostenstellen und Töpfe werden unwiderruflich entfernt.')) return;
   if (sheetOffen) sheetSchliessen();
   if (wizardOffen) wizardSchliessen(false);
-  kuchenSchliessen();
+  kuchenSchliessen(); detailSchliessen();
   dok = leeresDokument();
   uebersichtMonat = clampMonat(monatHeute());
   renderAlles(); sichern();
   zeigeToast('Zurückgesetzt');
   log('Alle Daten zurückgesetzt.');
-}
-
-function sicherungKopieren() {
-  const text = JSON.stringify(dok, null, 2);
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(text)
-      .then(() => { dok.letzteSicherung = new Date().toISOString(); sichern(); renderSicherungStatus(); log('In die Zwischenablage kopiert.'); })
-      .catch((e) => log('Kopieren: ' + e));
-  } else {
-    log('Zwischenablage nicht verfügbar.');
-  }
 }
 
 /* ---------- Rendersteuerung ---------- */
@@ -3108,6 +3264,7 @@ const RENDERFUNKTIONEN = { uebersicht: renderUebersicht, budget: renderBudget, a
    Checkbox, die inline im Schritt selbst geaendert werden. */
 function renderAktuellerTab() {
   RENDERFUNKTIONEN[tabAktuell]();
+  renderDetail();
   if (wizardOffen) renderWizardSchritt();
 }
 
@@ -3115,7 +3272,7 @@ function renderAktuellerTab() {
    Assistenten-Formular unangetastet. Fuer Umschalter auf derselben Seite:
    ein Neuaufbau wuerde einen getippten, noch nicht uebernommenen Wert im
    fokussierten Feld durch den alten Stand aus dok ersetzen. */
-function renderNurTab() { RENDERFUNKTIONEN[tabAktuell](); }
+function renderNurTab() { RENDERFUNKTIONEN[tabAktuell](); renderDetail(); }
 
 function renderAlles() {
   renderZeitraum();
@@ -3172,7 +3329,7 @@ function behandeln(action, el) {
     case 'tab': tabWechseln(d.tab); break;
     case 'oeffnen': zeileOeffnen(d.entity, d.id); break;
     case 'inaktive-umschalten': inaktiveSichtbar[d.tab] = !inaktiveSichtbar[d.tab]; renderAktuellerTab(); break;
-    case 'posten-neu': neuerBudgetposten(d.gruppe || ''); break;
+    case 'posten-neu': neuerBudgetposten(d.gruppe || '', d.traeger); break;
     case 'einnahme-neu': neueEinnahme(); break;
     case 'topf-neu': neuerTopf(); break;
     case 'sheet-verwerfen': sheetVerwerfen(); break;
@@ -3183,12 +3340,13 @@ function behandeln(action, el) {
     case 'zeit-zurueck': zeitWechseln(-1); break;
     case 'zeit-vor': zeitWechseln(1); break;
     case 'sicht': sichtWechseln(d.sicht); break;
-    case 'sicherung-teilen': sicherungTeilen(); break;
-    case 'sicherung-herunterladen': sicherungHerunterladen(); break;
-    case 'sicherung-kopieren': sicherungKopieren(); break;
-    /* Ein nicht abgeschlossener Assistent wird fortgesetzt, ein
-       abgeschlossener beginnt von vorne (siehe renderMehr). */
-    case 'wizard-oeffnen': wizardOeffnen(!dok.einstellungen.assistent.abgeschlossen); break;
+    case 'sicherung-erstellen': sicherungErstellen(); break;
+    case 'sicherung-uebernehmen': sicherungUebernehmen(); break;
+    case 'detail': detailOeffnen(d.art, d.id || ''); break;
+    case 'detail-schliessen': detailSchliessen(); break;
+    case 'topf-schluessel': topfSchluesselWaehlen(d.id, d.schluessel); break;
+    case 'wizard-fortsetzen': wizardOeffnen(true); break;
+    case 'wizard-neustart': wizardOeffnen(false); break;
     case 'wizard-schliessen': wizardSchliessen(false); break;
     case 'wizard-weiter': wizardWeiter(); break;
     case 'wizard-zurueck': wizardZurueck(); break;
@@ -3253,6 +3411,7 @@ document.addEventListener('focusout', (e) => {
 });
 
 document.addEventListener('input', (e) => {
+  if (e.target.dataset && e.target.dataset.topfanteil) { topfAnteilEingegeben(e.target); return; }
   const el = e.target.closest('[data-feld]');
   if (!el) return;
   /* Sobald getippt wurde, gilt die Eingabe — auch eine geleerte. */
@@ -3304,22 +3463,8 @@ $('sicherung-datei').addEventListener('change', (e) => {
   const f = e.target.files && e.target.files[0];
   if (!f) return;
   const r = new FileReader();
-  r.onload = () => {
-    try {
-      const roh = JSON.parse(r.result);
-      if (!roh || typeof roh !== 'object') throw new Error('Unerwarteter Inhalt');
-      dok = migrieren(roh);
-      if (sheetOffen) sheetSchliessen();
-      if (wizardOffen) wizardSchliessen(false);
-      kuchenSchliessen();
-      uebersichtMonat = clampMonat(monatHeute());
-      renderAlles(); sichern();
-      log('Sicherung geladen: ' + f.name);
-    } catch (err) {
-      log('Datei nicht lesbar: ' + err.message);
-    }
-  };
-  r.onerror = () => log('Datei konnte nicht gelesen werden.');
+  r.onload = () => sicherungLesen(f.name, r.result);
+  r.onerror = () => sicherungAblehnen('Die Datei konnte nicht gelesen werden.');
   r.readAsText(f);
   e.target.value = '';
 });
@@ -3431,8 +3576,11 @@ lesen()
     uebersichtMonat = clampMonat(monatHeute());
     renderAlles();
     /* Erster Start — oder ein Durchlauf, der nie bis "Fertig" kam: dann
-       genau dort weitermachen, wo er abgebrochen wurde. */
-    if (!dok.einstellungen.assistent.abgeschlossen) wizardOeffnen(true);
+       genau dort weitermachen, wo er abgebrochen wurde. Wer einen fertigen
+       Einstieg nur wiederholt, wird nicht bei jedem Start damit empfangen,
+       sondern findet "Fortsetzen" unter Mehr. */
+    const stand = dok.einstellungen.assistent;
+    if (!stand.abgeschlossen && !stand.wiederholung) wizardOeffnen(true);
     return schreiben(dok).then(
       () => befund('speicher', true, 'liest, schreibt'),
       (e) => { befund('speicher', false, 'nur lesen'); log('Schreibprobe fehlgeschlagen: ' + e); }

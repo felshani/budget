@@ -30,9 +30,17 @@ Drei Ausprägungen desselben Bausteins, absteigend nach Platzbedarf:
 
 ## Vollbild
 
-Sparsam einsetzen: nur, wenn eine Ansicht den ganzen Schirm braucht und für
-sich steht — heute allein das Detailfenster des Kreisdiagramms, wo Ring und
-Legende zusammen gelesen werden.
+Für alles, was hinter einer Zahl steckt. Der Tab zeigt nur die wichtigsten
+Zahlen, Antippen öffnet den Rechenweg oder die Einzelposten als Vollbild:
+Kreisdiagramm, Sparbetrag, Töpfe (mit Verteilschlüssel), Person, Einnahmen,
+Träger/Gruppe im Budget und die Vorschau beim Wiederherstellen.
+
+- Antippbare Zeilen tragen rechts einen Pfeil und genau eine Zahl, auf ganze
+  Franken gerundet. Genaue Beträge stehen im Fenster.
+- Aus einem Vollbild darf ein Sheet zum Bearbeiten aufgehen — das Vollbild ist
+  eine Ansicht, kein Sheet im Sinn der Regel oben. Nie Vollbild aus Vollbild.
+- In Listen steht der Betrag im gewählten Zeitraum, damit er zur Summe passt;
+  der Rechnungsbetrag samt Rhythmus folgt klein darunter.
 
 - Fährt wie ein Sheet von unten herein, füllt danach aber alles: keine
   abgerundeten Ecken, kein Griff-Balken, kein sichtbarer Hintergrund.
@@ -61,7 +69,7 @@ Legende zusammen gelesen werden.
   nie wieder auf — auch nicht, wenn derselbe Wert erneut eingetippt wird.
 
 ## Feste Felder
-- Was die App vorgibt (Bezeichnung, Gruppe und Kostenart einer vorbereiteten
+- Was die App vorgibt (Bezeichnung und Gruppe einer vorbereiteten
   Kostenstelle), steht als Text über einer dünnen Linie, nicht in einem
   Rahmen. Ein Rahmen verspricht Bedienbarkeit.
 - Jedes Feld, dessen Begriff nicht selbsterklärend ist, bekommt ein ⓘ neben
@@ -75,7 +83,7 @@ Legende zusammen gelesen werden.
 ## Verboten
 - Tabellen mit mehr als 2 Spalten auf dem Handy
 - Emoji als Icons
-- Mehr als eine Akzentfarbe, ausser als Kategorienfarbe im Kreisdiagramm
+- Mehr als eine Akzentfarbe, ausser als Kategorienfarbe (siehe unten)
 - Rot ausser bei echten Fehlern und bei einem negativen Ergebnis
 
 Zur letzten Regel: Ein negativer Sparbetrag ist kein Programmfehler, soll
@@ -85,8 +93,10 @@ Minus. Für alles andere gilt die Regel unverändert.
 
 ## Kategorienfarben
 
-Genau eine Stelle trägt mehr als eine Farbe: das Kreisdiagramm im Analyse-Tab.
-Dort ist Farbe kein Schmuck, sondern der Kanal, über den ein Stück seiner
+Mehr als eine Farbe trägt nur, was für eine Kostengruppe steht: das
+Kreisdiagramm, der Farbpunkt je Gruppe im Budget und der Kopf des Assistenten
+bei den Kostenstellen (20 % Tönung, darunter eine Linie in voller Farbe; der
+Gruppenname steht immer daneben). Formular und Knöpfe bleiben neutral. Hier ist Farbe kein Schmuck, sondern der Kanal, über den ein Stück seiner
 Gruppe zugeordnet wird. Überall sonst gilt die eine Akzentfarbe weiter — auch
 in den beiden anderen Diagrammen.
 
